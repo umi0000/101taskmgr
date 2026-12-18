@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "115taskmgr",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-10-01",
+  "preview_urls": true,
+  "vars": {
+    "APP_ENV": "production"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB"
+    }
+  ],
+  "triggers": {
+    "crons": ["0 3 * * *"]
+  },
+  "env": {
+    "preview": {
+      "vars": {
+        "APP_ENV": "preview"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB"
+        }
+      ]
+    }
+  }
+}

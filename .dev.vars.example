@@ -1,0 +1,5 @@
+# 可选：覆盖运行环境（默认 wrangler.jsonc 顶层为 production，--env preview 为 preview）
+# APP_ENV=preview
+
+# 可选：自定义 JWT 签名密钥（不填时首次启动会自动在 D1 中生成 256-bit 随机密钥）
+# JWT_SECRET=replace-with-random-base64-string
