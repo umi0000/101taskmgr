@@ -97,17 +97,10 @@ export function ResourcesPage() {
   return (
     <div>
       {/* Header */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <Cpu size={24} className="text-[#111827]" aria-hidden="true" />
-            <h1 className="text-2xl font-semibold tracking-tight text-[#111827]">资源发放</h1>
-          </div>
-          <p className="mt-1 text-sm text-[#6B7280]">
-            {canManageResources
-              ? '管理工作室 AI 额度、算力显卡等资源分发台账，可独立登记或关联任务'
-              : '查看已发放给我的 AI 额度、算力显卡等资源登记记录'}
-          </p>
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2.5">
+          <Cpu size={24} className="text-[#111827]" aria-hidden="true" />
+          <h1 className="text-2xl font-semibold tracking-tight text-[#111827]">资源发放</h1>
         </div>
 
         {canManageResources && (

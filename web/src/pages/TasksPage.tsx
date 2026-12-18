@@ -121,15 +121,10 @@ export function TasksPage() {
   return (
     <div>
       {/* Page Header */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <SquaresFour size={24} className="text-[#111827]" aria-hidden="true" />
-            <h1 className="text-2xl font-semibold tracking-tight text-[#111827]">任务首页</h1>
-          </div>
-          <p className="mt-1 text-sm text-[#6B7280]">
-            浏览工作室当前招募与已分配任务，或切换查看本人参与过的历史任务
-          </p>
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2.5">
+          <SquaresFour size={24} className="text-[#111827]" aria-hidden="true" />
+          <h1 className="text-2xl font-semibold tracking-tight text-[#111827]">任务首页</h1>
         </div>
 
         {canManageTasks && (
