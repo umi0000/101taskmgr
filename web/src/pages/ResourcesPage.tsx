@@ -113,7 +113,7 @@ export function ResourcesPage() {
         {canManageResources && (
           <Link
             to="/resources/new"
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#F38020] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#E06D10]"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-on transition-colors hover:bg-brand-hover"
           >
             <Plus size={16} weight="bold" aria-hidden="true" />
             <span>登记发放</span>
@@ -129,7 +129,7 @@ export function ResourcesPage() {
               aria-label="台账视图"
               value={scope}
               onChange={(e) => updateParam({ scope: e.target.value })}
-              className="appearance-none rounded-lg border border-[#E5E7EB] bg-white py-2 pl-3 pr-8 text-sm font-medium text-[#374151] transition-colors hover:border-[#D1D5DB] focus:border-[#F38020] focus:outline-none"
+              className="appearance-none rounded-lg border border-[#E5E7EB] bg-white py-2 pl-3 pr-8 text-sm font-medium text-[#374151] transition-colors hover:border-[#D1D5DB] focus:border-brand focus:outline-none"
             >
               <option value="all">视图：全局台账</option>
               <option value="mine">视图：我收到的资源</option>
@@ -147,7 +147,7 @@ export function ResourcesPage() {
             aria-label="按状态筛选"
             value={status}
             onChange={(e) => updateParam({ status: e.target.value || null })}
-            className="appearance-none rounded-lg border border-[#E5E7EB] bg-white py-2 pl-3 pr-8 text-sm font-medium text-[#374151] transition-colors hover:border-[#D1D5DB] focus:border-[#F38020] focus:outline-none"
+            className="appearance-none rounded-lg border border-[#E5E7EB] bg-white py-2 pl-3 pr-8 text-sm font-medium text-[#374151] transition-colors hover:border-[#D1D5DB] focus:border-brand focus:outline-none"
           >
             <option value="">状态：全部状态</option>
             <option value="active">状态：生效中</option>
@@ -167,7 +167,7 @@ export function ResourcesPage() {
               aria-label="按接收人筛选"
               value={recipientId}
               onChange={(e) => updateParam({ recipient_id: e.target.value || null })}
-              className="max-w-[200px] appearance-none truncate rounded-lg border border-[#E5E7EB] bg-white py-2 pl-3 pr-8 text-sm font-medium text-[#374151] transition-colors hover:border-[#D1D5DB] focus:border-[#F38020] focus:outline-none"
+              className="max-w-[200px] appearance-none truncate rounded-lg border border-[#E5E7EB] bg-white py-2 pl-3 pr-8 text-sm font-medium text-[#374151] transition-colors hover:border-[#D1D5DB] focus:border-brand focus:outline-none"
             >
               <option value="">接收人：全部成员</option>
               {users.map((u) => (
@@ -289,7 +289,7 @@ export function ResourcesPage() {
                         <Link
                           key={t.id}
                           to={`/tasks/${t.id}`}
-                          className="max-w-[200px] truncate rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-2 py-0.5 text-xs font-medium text-[#374151] transition-colors hover:border-[#F38020] hover:text-[#F38020]"
+                          className="max-w-[200px] truncate rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-2 py-0.5 text-xs font-medium text-[#374151] transition-colors hover:border-brand hover:text-brand"
                         >
                           {t.title}
                         </Link>
@@ -306,7 +306,7 @@ export function ResourcesPage() {
                   {canManageResources && (
                     <Link
                       to={`/resources/${grant.id}/edit`}
-                      className="inline-flex items-center gap-1 font-medium text-[#374151] hover:text-[#F38020]"
+                      className="inline-flex items-center gap-1 font-medium text-[#374151] hover:text-brand"
                     >
                       <PencilSimple size={13} aria-hidden="true" />
                       <span>编辑</span>

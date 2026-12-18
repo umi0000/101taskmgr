@@ -33,6 +33,7 @@ export interface PublicConfig {
     site_subtitle: string;
     logo_url: string;
     announcement: string;
+    theme_color: string;
   };
   oidc: {
     enabled: boolean;
@@ -47,6 +48,7 @@ export interface AdminSettings {
     logo_url: string;
     announcement: string;
     canonical_url: string;
+    theme_color: string;
   };
   oidc: {
     enabled: boolean;

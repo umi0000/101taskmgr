@@ -97,7 +97,8 @@
       "site_name": "101taskmgr",
       "site_subtitle": "工作室任务协作与资源分发台账",
       "logo_url": "",
-      "announcement": ""
+      "announcement": "",
+      "theme_color": "#F26BAA"
     },
     "oidc": {
       "enabled": false,
@@ -148,10 +149,11 @@
   "site_subtitle": "内部协作与资源台账",
   "logo_url": "https://example.com/logo.png",
   "announcement": "每周五下午同步任务进度",
-  "canonical_url": "https://panel.example.com"
+  "canonical_url": "https://panel.example.com",
+  "theme_color": "#F26BAA"
 }
 ```
-- **字段说明**: `site_name` 必填（1~100 字符）；其余字段可选，留空传 `""`。
+- **字段说明**: `site_name` 必填（1~100 字符）；`theme_color` 可选（6 位十六进制颜色如 `#F26BAA`，默认 `#F26BAA`）；其余字段可选，留空传 `""`。
 - **响应 `200`**: 返回更新后的 `site` 对象及最新的 `oidc_redirect_uri`。
 
 ### 2.5 更新 Keycloak OIDC 配置

@@ -212,7 +212,7 @@ export function ResourceFormPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#F38020] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#E06D10] disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-on transition-colors hover:bg-brand-hover disabled:opacity-60"
           >
             <FloppyDisk size={16} aria-hidden="true" />
             <span>{submitting ? '保存中...' : isEdit ? '保存修改' : '保存登记'}</span>
@@ -251,7 +251,7 @@ export function ResourceFormPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="例如：A100-80G 显卡节点 2 号使用权 / Claude API 额度"
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#F38020] focus:outline-none"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-brand focus:outline-none"
               />
             </div>
 
@@ -266,7 +266,7 @@ export function ResourceFormPage() {
                 value={spec}
                 onChange={(e) => setSpec(e.target.value)}
                 placeholder="例如：$50 额度、2卡 × 7天、10M Tokens"
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#F38020] focus:outline-none"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-brand focus:outline-none"
               />
             </div>
 
@@ -280,7 +280,7 @@ export function ResourceFormPage() {
                   type="datetime-local"
                   value={grantedAtStr}
                   onChange={(e) => setGrantedAtStr(e.target.value)}
-                  className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] tabular-nums focus:border-[#F38020] focus:outline-none"
+                  className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] tabular-nums focus:border-brand focus:outline-none"
                 />
               </div>
 
@@ -293,7 +293,7 @@ export function ResourceFormPage() {
                   type="datetime-local"
                   value={expiresAtStr}
                   onChange={(e) => setExpiresAtStr(e.target.value)}
-                  className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] tabular-nums focus:border-[#F38020] focus:outline-none"
+                  className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] tabular-nums focus:border-brand focus:outline-none"
                 />
               </div>
             </div>
@@ -335,7 +335,7 @@ export function ResourceFormPage() {
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="填写用途说明、归还约定等台账备注..."
-                className="w-full resize-y rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#F38020] focus:outline-none"
+                className="w-full resize-y rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-brand focus:outline-none"
               />
             </div>
 
@@ -395,7 +395,7 @@ export function ResourceFormPage() {
                   onChange={(e) => setUserSearch(e.target.value)}
                   placeholder="搜索接收成员..."
                   aria-label="搜索接收成员"
-                  className="w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] py-1.5 pl-8 pr-3 text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#F38020] focus:bg-white focus:outline-none"
+                  className="w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] py-1.5 pl-8 pr-3 text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:border-brand focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -413,7 +413,7 @@ export function ResourceFormPage() {
                         type="button"
                         onClick={() => setRecipientId(u.id)}
                         className={`flex w-full items-center justify-between px-3 py-2 text-left transition-colors ${
-                          selected ? 'bg-[#FFF7ED]' : 'bg-white hover:bg-[#FAFAFA]'
+                          selected ? 'bg-brand-soft' : 'bg-white hover:bg-[#FAFAFA]'
                         }`}
                       >
                         <span className="flex min-w-0 items-center gap-2">
@@ -431,7 +431,7 @@ export function ResourceFormPage() {
                         </span>
                         <span
                           className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-                            selected ? 'border-[#F38020] bg-[#F38020]' : 'border-[#D1D5DB] bg-white'
+                            selected ? 'border-brand bg-brand' : 'border-[#D1D5DB] bg-white'
                           }`}
                         >
                           {selected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
@@ -492,7 +492,7 @@ export function ResourceFormPage() {
                   onChange={(e) => setTaskSearch(e.target.value)}
                   placeholder="搜索任务标题..."
                   aria-label="搜索任务标题"
-                  className="w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] py-1.5 pl-8 pr-3 text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#F38020] focus:bg-white focus:outline-none"
+                  className="w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] py-1.5 pl-8 pr-3 text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:border-brand focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -508,7 +508,7 @@ export function ResourceFormPage() {
                         type="button"
                         onClick={() => toggleTask(t.id)}
                         className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors ${
-                          checked ? 'bg-[#FFF7ED]/70' : 'bg-white hover:bg-[#FAFAFA]'
+                          checked ? 'bg-brand-soft/70' : 'bg-white hover:bg-[#FAFAFA]'
                         }`}
                       >
                         <div className="min-w-0 flex-1">
@@ -520,7 +520,7 @@ export function ResourceFormPage() {
                         <span
                           className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                             checked
-                              ? 'border-[#F38020] bg-[#F38020] text-white'
+                              ? 'border-brand bg-brand text-brand-on'
                               : 'border-[#D1D5DB] bg-white'
                           }`}
                         >

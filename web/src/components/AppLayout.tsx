@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { getInitials } from '../lib/format';
+import { ThemeColorPicker } from './ThemeColorPicker';
 
 export function AppLayout() {
   const { publicConfig, user, isAdmin, canManageResources, logout } = useApp();
@@ -169,7 +170,7 @@ export function AppLayout() {
                 className="h-7 w-7 rounded-md object-contain"
               />
             ) : (
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#F38020] text-white">
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-brand text-brand-on">
                 <Cube size={17} weight="fill" aria-hidden="true" />
               </span>
             )}
@@ -179,13 +180,15 @@ export function AppLayout() {
           </Link>
 
           {isPreview && (
-            <span className="rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-2 py-0.5 text-[11px] font-medium text-[#C2410C]">
+            <span className="rounded-full border border-brand-border bg-brand-soft px-2 py-0.5 text-[11px] font-medium text-brand-strong">
               Preview
             </span>
           )}
         </div>
 
         <div className="flex items-center gap-2.5">
+          <ThemeColorPicker />
+
           {announcement && (
             <div ref={announcementRef} className="relative">
               <button
@@ -196,7 +199,7 @@ export function AppLayout() {
                 className="relative inline-flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-[#4B5563] transition-colors hover:border-[#E5E7EB] hover:bg-[#FAFAFA] hover:text-[#111827]"
               >
                 <Bell size={18} />
-                <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#F38020]" />
+                <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-brand" />
               </button>
               {announcementOpen && (
                 <div className="absolute right-0 mt-2 w-80 rounded-lg border border-[#E5E7EB] bg-white p-4 shadow-lg">

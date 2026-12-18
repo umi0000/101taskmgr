@@ -20,12 +20,19 @@ const optionalUrlSchema = v.pipe(
   ),
 );
 
+const hexColorSchema = v.pipe(
+  v.string(),
+  v.trim(),
+  v.regex(/^#[0-9a-fA-F]{6}$/, '主题色必须是合法的 6 位十六进制颜色值，如 #F26BAA'),
+);
+
 const updateSiteSchema = v.object({
   site_name: v.pipe(v.string(), v.trim(), v.minLength(1, '站点名称不能为空'), v.maxLength(100)),
   site_subtitle: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(200)), ''),
   logo_url: v.optional(optionalUrlSchema, ''),
   announcement: v.optional(v.pipe(v.string(), v.maxLength(2000)), ''),
   canonical_url: v.optional(optionalUrlSchema, ''),
+  theme_color: v.optional(hexColorSchema, '#F26BAA'),
 });
 
 const updateOidcSchema = v.object({
@@ -70,6 +77,7 @@ configRoutes.get('/config/public', async (c) => {
       site_subtitle: runtime.siteConfig.site_subtitle,
       logo_url: runtime.siteConfig.logo_url,
       announcement: runtime.siteConfig.announcement,
+      theme_color: runtime.siteConfig.theme_color || '#F26BAA',
     },
     oidc: {
       enabled: oidcReady,
@@ -109,6 +117,7 @@ configRoutes.put('/admin/settings/site', requireAuth(), requireAdminLive, async 
     logo_url: body.logo_url,
     announcement: body.announcement,
     canonical_url: normalizedCanonical,
+    theme_color: body.theme_color.toUpperCase(),
   };
 
   await c.env.DB.batch([

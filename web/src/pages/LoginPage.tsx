@@ -76,14 +76,14 @@ export function LoginPage() {
               className="mb-3 h-11 w-11 rounded-lg object-contain"
             />
           ) : (
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-[#F38020] text-white">
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-brand text-brand-on">
               <Cube size={24} weight="fill" aria-hidden="true" />
             </div>
           )}
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-semibold tracking-tight text-[#111827]">{siteName}</h1>
             {isPreview && (
-              <span className="rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-2 py-0.5 text-[11px] font-medium text-[#C2410C]">
+              <span className="rounded-full border border-brand-border bg-brand-soft px-2 py-0.5 text-[11px] font-medium text-brand-strong">
                 Preview
               </span>
             )}
@@ -97,7 +97,7 @@ export function LoginPage() {
             <button
               type="button"
               onClick={handleOidcLogin}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#F38020] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#E06D10]"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-brand-on transition-colors hover:bg-brand-hover"
             >
               <SignIn size={18} aria-hidden="true" />
               <span>{publicConfig.oidc.button_label || '使用 Keycloak 登录'}</span>
@@ -120,7 +120,7 @@ export function LoginPage() {
         {!oidcEnabled && (
           <div className="mb-4 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3.5 py-2.5 text-xs text-[#4B5563]">
             <div className="flex items-start gap-2">
-              <ShieldCheck size={16} className="mt-0.5 shrink-0 text-[#F38020]" aria-hidden="true" />
+              <ShieldCheck size={16} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
               <div>
                 <p className="font-medium text-[#111827]">管理员初始化入口</p>
                 <p className="mt-0.5 text-[#6B7280]">
@@ -156,7 +156,7 @@ export function LoginPage() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="输入管理员账号"
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#F38020] focus:outline-none"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-brand focus:outline-none"
               />
             </div>
 
@@ -172,7 +172,7 @@ export function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="输入密码"
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#F38020] focus:outline-none"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-brand focus:outline-none"
               />
             </div>
 
@@ -182,7 +182,7 @@ export function LoginPage() {
               className={`flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${
                 oidcEnabled
                   ? 'border border-[#E5E7EB] bg-white text-[#111827] hover:bg-[#FAFAFA]'
-                  : 'bg-[#F38020] text-white hover:bg-[#E06D10]'
+                  : 'bg-brand text-brand-on hover:bg-brand-hover'
               } disabled:opacity-60`}
             >
               <Key size={16} aria-hidden="true" />

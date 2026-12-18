@@ -130,6 +130,7 @@ export const api = {
     logo_url: string;
     announcement: string;
     canonical_url: string;
+    theme_color: string;
   }) =>
     rawRequest<{ site: AdminSettings['site']; oidc_redirect_uri: string }>(
       '/api/admin/settings/site',

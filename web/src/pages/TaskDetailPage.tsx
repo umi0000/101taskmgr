@@ -193,7 +193,7 @@ export function TaskDetailPage() {
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors disabled:opacity-60 ${
                 task.status === 'completed'
                   ? 'border border-[#E5E7EB] bg-white text-[#111827] hover:bg-[#FAFAFA]'
-                  : 'bg-[#F38020] text-white hover:bg-[#E06D10]'
+                  : 'bg-brand text-brand-on hover:bg-brand-hover'
               }`}
             >
               {task.status === 'completed' ? (
@@ -322,7 +322,7 @@ export function TaskDetailPage() {
                     {canManageResources && (
                       <Link
                         to={`/resources/${grant.id}/edit`}
-                        className="shrink-0 text-xs font-medium text-[#4B5563] hover:text-[#F38020]"
+                        className="shrink-0 text-xs font-medium text-[#4B5563] hover:text-brand"
                       >
                         编辑记录
                       </Link>
@@ -383,7 +383,7 @@ export function TaskDetailPage() {
               {canManageTasks && (
                 <Link
                   to={`/tasks/${task.id}/edit`}
-                  className="text-xs font-medium text-[#F38020] hover:text-[#E06D10]"
+                  className="text-xs font-medium text-brand hover:text-brand-hover"
                 >
                   管理指派
                 </Link>

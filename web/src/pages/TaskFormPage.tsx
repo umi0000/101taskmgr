@@ -180,7 +180,7 @@ export function TaskFormPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#F38020] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#E06D10] disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-on transition-colors hover:bg-brand-hover disabled:opacity-60"
           >
             <FloppyDisk size={16} aria-hidden="true" />
             <span>{submitting ? '保存中...' : isEdit ? '保存修改' : '发布任务'}</span>
@@ -219,7 +219,7 @@ export function TaskFormPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="例如：宣传片 3D 场景渲染"
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#F38020] focus:outline-none"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-brand focus:outline-none"
               />
             </div>
 
@@ -257,7 +257,7 @@ export function TaskFormPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="填写任务目标、参考规范、交付要求等..."
-                  className="w-full resize-y rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2.5 font-mono text-sm leading-relaxed text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#F38020] focus:outline-none"
+                  className="w-full resize-y rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2.5 font-mono text-sm leading-relaxed text-[#111827] placeholder:text-[#9CA3AF] focus:border-brand focus:outline-none"
                 />
               ) : (
                 <div className="min-h-[320px] rounded-lg border border-[#E5E7EB] bg-[#FAFAFA]/50 px-4 py-3">
@@ -291,7 +291,7 @@ export function TaskFormPage() {
                   id="task-status"
                   value={statusMode}
                   onChange={(e) => setStatusMode(e.target.value as StatusMode)}
-                  className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#F38020] focus:outline-none"
+                  className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-brand focus:outline-none"
                 >
                   <option value="auto">
                     自动判定（当前将设为：{selectedIds.length > 0 ? '已分配' : '招募中'}）
@@ -311,7 +311,7 @@ export function TaskFormPage() {
                   type="datetime-local"
                   value={dueAtStr}
                   onChange={(e) => setDueAtStr(e.target.value)}
-                  className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] tabular-nums focus:border-[#F38020] focus:outline-none"
+                  className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] tabular-nums focus:border-brand focus:outline-none"
                 />
                 {dueAtStr && (
                   <button
@@ -340,7 +340,7 @@ export function TaskFormPage() {
                   {selectedUsers.map((u) => (
                     <span
                       key={u.id}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-2.5 py-0.5 text-xs font-medium text-[#C2410C]"
+                      className="inline-flex items-center gap-1 rounded-full border border-brand-border bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-brand-strong"
                     >
                       <span>{u.display_name}</span>
                       <button
@@ -373,7 +373,7 @@ export function TaskFormPage() {
                   onChange={(e) => setUserSearch(e.target.value)}
                   placeholder="搜索工作室成员..."
                   aria-label="搜索工作室成员"
-                  className="w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] py-1.5 pl-8 pr-3 text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#F38020] focus:bg-white focus:outline-none"
+                  className="w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] py-1.5 pl-8 pr-3 text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:border-brand focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -392,7 +392,7 @@ export function TaskFormPage() {
                         type="button"
                         onClick={() => toggleUser(u.id)}
                         className={`flex w-full items-center justify-between px-3 py-2 text-left transition-colors ${
-                          checked ? 'bg-[#FFF7ED]/70' : 'bg-white hover:bg-[#FAFAFA]'
+                          checked ? 'bg-brand-soft/70' : 'bg-white hover:bg-[#FAFAFA]'
                         }`}
                       >
                         <span className="flex min-w-0 items-center gap-2">
@@ -411,7 +411,7 @@ export function TaskFormPage() {
                         <span
                           className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                             checked
-                              ? 'border-[#F38020] bg-[#F38020] text-white'
+                              ? 'border-brand bg-brand text-brand-on'
                               : 'border-[#D1D5DB] bg-white'
                           }`}
                         >

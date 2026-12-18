@@ -29,6 +29,7 @@ export interface SiteConfig {
   logo_url: string;
   announcement: string;
   canonical_url: string;
+  theme_color: string;
 }
 
 export interface OidcConfig {

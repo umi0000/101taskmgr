@@ -8,6 +8,13 @@ import {
   type ReactNode,
 } from 'react';
 import { api } from '../lib/api';
+import {
+  applyThemeColor,
+  DEFAULT_THEME_COLOR,
+  getStoredUserThemeColor,
+  normalizeHexColor,
+  setStoredUserThemeColor,
+} from '../lib/theme';
 import type { AuthUser, PublicConfig } from '../types/api';
 
 interface AppContextValue {
@@ -18,6 +25,9 @@ interface AppContextValue {
   isAdmin: boolean;
   canManageTasks: boolean;
   canManageResources: boolean;
+  userThemeColor: string | null;
+  activeThemeColor: string;
+  setUserThemeColor: (hex: string | null) => void;
   refreshAuth: () => Promise<void>;
   refreshPublicConfig: () => Promise<void>;
   setAuthSession: (user: AuthUser | null, requireSetup?: boolean) => void;
@@ -31,6 +41,7 @@ const DEFAULT_PUBLIC_CONFIG: PublicConfig = {
     site_subtitle: '工作室任务协作与资源分发台账',
     logo_url: '',
     announcement: '',
+    theme_color: DEFAULT_THEME_COLOR,
   },
   oidc: {
     enabled: false,
@@ -45,6 +56,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [requireCredentialSetup, setRequireCredentialSetup] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [userThemeColor, setUserThemeColorState] = useState<string | null>(() =>
+    getStoredUserThemeColor(),
+  );
+
+  const siteDefaultTheme =
+    normalizeHexColor(publicConfig.site.theme_color || '') ?? DEFAULT_THEME_COLOR;
+  const activeThemeColor = userThemeColor ?? siteDefaultTheme;
+
+  useEffect(() => {
+    applyThemeColor(activeThemeColor);
+  }, [activeThemeColor]);
+
+  const setUserThemeColor = useCallback((hex: string | null) => {
+    if (!hex) {
+      setStoredUserThemeColor(null);
+      setUserThemeColorState(null);
+      return;
+    }
+    const normalized = normalizeHexColor(hex);
+    if (!normalized) return;
+    setStoredUserThemeColor(normalized);
+    setUserThemeColorState(normalized);
+  }, []);
 
   const refreshPublicConfig = useCallback(async () => {
     try {
@@ -106,6 +140,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       isAdmin,
       canManageTasks,
       canManageResources,
+      userThemeColor,
+      activeThemeColor,
+      setUserThemeColor,
       refreshAuth,
       refreshPublicConfig,
       setAuthSession,
@@ -119,6 +156,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       isAdmin,
       canManageTasks,
       canManageResources,
+      userThemeColor,
+      activeThemeColor,
+      setUserThemeColor,
       refreshAuth,
       refreshPublicConfig,
       setAuthSession,

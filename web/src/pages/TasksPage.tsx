@@ -134,7 +134,7 @@ export function TasksPage() {
         {canManageTasks && (
           <Link
             to="/tasks/new"
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#F38020] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#E06D10]"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-on transition-colors hover:bg-brand-hover"
           >
             <Plus size={16} weight="bold" aria-hidden="true" />
             <span>发布任务</span>
@@ -156,7 +156,7 @@ export function TasksPage() {
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="搜索任务标题或说明..."
             aria-label="搜索任务标题或说明"
-            className="w-full rounded-lg border border-[#E5E7EB] bg-white py-2 pl-9 pr-8 text-sm text-[#111827] placeholder:text-[#9CA3AF] transition-colors focus:border-[#F38020] focus:outline-none"
+            className="w-full rounded-lg border border-[#E5E7EB] bg-white py-2 pl-9 pr-8 text-sm text-[#111827] placeholder:text-[#9CA3AF] transition-colors focus:border-brand focus:outline-none"
           />
           {searchInput && (
             <button
@@ -176,7 +176,7 @@ export function TasksPage() {
             aria-label="视图范围"
             value={scope}
             onChange={(e) => updateParam({ scope: e.target.value })}
-            className="appearance-none rounded-lg border border-[#E5E7EB] bg-white py-2 pl-3 pr-8 text-sm font-medium text-[#374151] transition-colors hover:border-[#D1D5DB] focus:border-[#F38020] focus:outline-none"
+            className="appearance-none rounded-lg border border-[#E5E7EB] bg-white py-2 pl-3 pr-8 text-sm font-medium text-[#374151] transition-colors hover:border-[#D1D5DB] focus:border-brand focus:outline-none"
           >
             <option value="board">视图：面板在架</option>
             <option value="mine">视图：我的任务 (含已完成)</option>
@@ -195,7 +195,7 @@ export function TasksPage() {
             aria-label="按任务状态筛选"
             value={status}
             onChange={(e) => updateParam({ status: e.target.value || null })}
-            className="appearance-none rounded-lg border border-[#E5E7EB] bg-white py-2 pl-3 pr-8 text-sm font-medium text-[#374151] transition-colors hover:border-[#D1D5DB] focus:border-[#F38020] focus:outline-none"
+            className="appearance-none rounded-lg border border-[#E5E7EB] bg-white py-2 pl-3 pr-8 text-sm font-medium text-[#374151] transition-colors hover:border-[#D1D5DB] focus:border-brand focus:outline-none"
           >
             <option value="">状态：全部状态</option>
             <option value="recruiting">状态：招募中</option>
@@ -215,7 +215,7 @@ export function TasksPage() {
             aria-label="按发布者筛选"
             value={createdBy}
             onChange={(e) => updateParam({ created_by: e.target.value || null })}
-            className="max-w-[200px] appearance-none truncate rounded-lg border border-[#E5E7EB] bg-white py-2 pl-3 pr-8 text-sm font-medium text-[#374151] transition-colors hover:border-[#D1D5DB] focus:border-[#F38020] focus:outline-none"
+            className="max-w-[200px] appearance-none truncate rounded-lg border border-[#E5E7EB] bg-white py-2 pl-3 pr-8 text-sm font-medium text-[#374151] transition-colors hover:border-[#D1D5DB] focus:border-brand focus:outline-none"
           >
             <option value="">发布者：全部发布者</option>
             {publishers.map((p) => (
@@ -279,7 +279,7 @@ export function TasksPage() {
           {canManageTasks && !hasActiveFilters && (
             <Link
               to="/tasks/new"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#F38020] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#E06D10]"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-xs font-medium text-brand-on hover:bg-brand-hover"
             >
               <Plus size={14} weight="bold" aria-hidden="true" />
               <span>发布第一个任务</span>
@@ -318,7 +318,7 @@ export function TasksPage() {
                       <ClipboardText size={18} aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <h2 className="truncate text-[15px] font-semibold text-[#111827] transition-colors group-hover:text-[#F38020]">
+                      <h2 className="truncate text-[15px] font-semibold text-[#111827] transition-colors group-hover:text-brand">
                         {task.title}
                       </h2>
                       <p className="mt-0.5 truncate text-xs text-[#6B7280]">
@@ -347,7 +347,7 @@ export function TasksPage() {
                       <Users size={14} aria-hidden="true" className="shrink-0 text-[#9CA3AF]" />
                       <span className="truncate">{assigneeSummary}</span>
                     </span>
-                    <span className="ml-2 inline-flex shrink-0 items-center gap-1 font-medium text-[#374151] transition-colors group-hover:text-[#F38020]">
+                    <span className="ml-2 inline-flex shrink-0 items-center gap-1 font-medium text-[#374151] transition-colors group-hover:text-brand">
                       <span>查看详情</span>
                       <ArrowRight size={13} aria-hidden="true" />
                     </span>

@@ -56,7 +56,7 @@ export function SetupCredentialsPage() {
         <div className="mb-5 flex items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF7ED] text-[#F38020]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand">
                 {requireCredentialSetup ? <ShieldWarning size={20} /> : <Key size={20} />}
               </span>
               <h1 className="text-lg font-semibold text-[#111827]">
@@ -94,7 +94,7 @@ export function SetupCredentialsPage() {
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder={requireCredentialSetup ? '默认密码为 admin' : '输入当前密码'}
-              className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#F38020] focus:outline-none"
+              className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-brand focus:outline-none"
             />
           </div>
 
@@ -111,7 +111,7 @@ export function SetupCredentialsPage() {
                 value={newUsername}
                 onChange={(e) => setNewUsername(e.target.value)}
                 placeholder={isProd ? '不可为 admin' : '新账号名'}
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#F38020] focus:outline-none"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-brand focus:outline-none"
               />
             </div>
 
@@ -125,7 +125,7 @@ export function SetupCredentialsPage() {
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="系统管理员"
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#F38020] focus:outline-none"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-brand focus:outline-none"
               />
             </div>
           </div>
@@ -142,7 +142,7 @@ export function SetupCredentialsPage() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="输入新密码"
-              className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#F38020] focus:outline-none"
+              className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-brand focus:outline-none"
             />
           </div>
 
@@ -158,14 +158,14 @@ export function SetupCredentialsPage() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="再次输入新密码"
-              className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#F38020] focus:outline-none"
+              className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-brand focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#F38020] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#E06D10] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-brand-on transition-colors hover:bg-brand-hover disabled:opacity-60"
           >
             <CheckCircle size={18} aria-hidden="true" />
             <span>{submitting ? '保存中...' : '确认修改并进入面板'}</span>

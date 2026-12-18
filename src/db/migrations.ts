@@ -9,6 +9,7 @@ export const DEFAULT_SITE_CONFIG = {
   logo_url: '',
   announcement: '',
   canonical_url: '',
+  theme_color: '#F26BAA',
 };
 
 export const DEFAULT_OIDC_CONFIG = {

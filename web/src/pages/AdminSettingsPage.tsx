@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { api, ApiClientError } from '../lib/api';
 import { formatDateTime } from '../lib/format';
+import { DEFAULT_THEME_COLOR, normalizeHexColor, THEME_PRESETS } from '../lib/theme';
 import type { AdminSettings, AuditLogItem } from '../types/api';
 
 type SettingsTab = 'site' | 'oidc' | 'audit';
@@ -28,6 +29,7 @@ export function AdminSettingsPage() {
   const [logoUrl, setLogoUrl] = useState('');
   const [announcement, setAnnouncement] = useState('');
   const [canonicalUrl, setCanonicalUrl] = useState('');
+  const [siteThemeColor, setSiteThemeColor] = useState(DEFAULT_THEME_COLOR);
 
   // OIDC state
   const [oidcEnabled, setOidcEnabled] = useState(false);
@@ -67,6 +69,7 @@ export function AdminSettingsPage() {
     setLogoUrl(data.site.logo_url);
     setAnnouncement(data.site.announcement);
     setCanonicalUrl(data.site.canonical_url);
+    setSiteThemeColor(data.site.theme_color || DEFAULT_THEME_COLOR);
 
     setOidcEnabled(data.oidc.enabled);
     setIssuerUrl(data.oidc.issuer_url);
@@ -114,13 +117,16 @@ export function AdminSettingsPage() {
     setErrorMsg('');
     setSuccessMsg('');
     try {
+      const validTheme = normalizeHexColor(siteThemeColor) ?? DEFAULT_THEME_COLOR;
       const res = await api.updateSiteSettings({
         site_name: siteName.trim(),
         site_subtitle: siteSubtitle.trim(),
         logo_url: logoUrl.trim(),
         announcement,
         canonical_url: canonicalUrl.trim(),
+        theme_color: validTheme,
       });
+      setSiteThemeColor(validTheme);
       setRedirectUri(res.oidc_redirect_uri);
       await refreshPublicConfig();
       setSuccessMsg('站点配置已保存并立即生效');
@@ -231,7 +237,7 @@ export function AdminSettingsPage() {
               }}
               className={`-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
                 active
-                  ? 'border-[#F38020] text-[#111827]'
+                  ? 'border-brand text-[#111827]'
                   : 'border-transparent text-[#6B7280] hover:text-[#111827]'
               }`}
             >
@@ -276,7 +282,7 @@ export function AdminSettingsPage() {
                 required
                 value={siteName}
                 onChange={(e) => setSiteName(e.target.value)}
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] focus:border-[#F38020] focus:outline-none"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] focus:border-brand focus:outline-none"
               />
             </div>
 
@@ -289,7 +295,7 @@ export function AdminSettingsPage() {
                 type="text"
                 value={siteSubtitle}
                 onChange={(e) => setSiteSubtitle(e.target.value)}
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] focus:border-[#F38020] focus:outline-none"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] focus:border-brand focus:outline-none"
               />
             </div>
 
@@ -303,7 +309,7 @@ export function AdminSettingsPage() {
                 value={logoUrl}
                 onChange={(e) => setLogoUrl(e.target.value)}
                 placeholder="https://example.com/logo.png"
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#F38020] focus:outline-none"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-brand focus:outline-none"
               />
             </div>
 
@@ -317,7 +323,7 @@ export function AdminSettingsPage() {
                 value={canonicalUrl}
                 onChange={(e) => setCanonicalUrl(e.target.value)}
                 placeholder="https://panel.example.com"
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#F38020] focus:outline-none"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-brand focus:outline-none"
               />
             </div>
 
@@ -331,15 +337,65 @@ export function AdminSettingsPage() {
                 value={announcement}
                 onChange={(e) => setAnnouncement(e.target.value)}
                 placeholder="例如：本周五下午同步任务交付进度..."
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#F38020] focus:outline-none"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-brand focus:outline-none"
               />
+            </div>
+
+            <div>
+              <label htmlFor="site-theme" className="mb-1.5 block text-xs font-medium text-[#374151]">
+                网站默认主题色（未自定义主题色的访客默认使用此配色）
+              </label>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <label className="relative flex h-9 w-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB]">
+                  <input
+                    type="color"
+                    aria-label="选择网站默认主题色"
+                    value={normalizeHexColor(siteThemeColor) ?? DEFAULT_THEME_COLOR}
+                    onChange={(e) => setSiteThemeColor(e.target.value.toUpperCase())}
+                    className="h-12 w-14 cursor-pointer border-0 bg-transparent p-0"
+                  />
+                </label>
+                <input
+                  id="site-theme"
+                  type="text"
+                  maxLength={7}
+                  value={siteThemeColor}
+                  onChange={(e) => setSiteThemeColor(e.target.value)}
+                  placeholder="#F26BAA"
+                  className="w-28 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-xs uppercase text-[#111827] focus:border-brand focus:outline-none"
+                />
+                <div className="flex items-center gap-1.5">
+                  {THEME_PRESETS.map((preset) => (
+                    <button
+                      key={preset.hex}
+                      type="button"
+                      title={preset.name}
+                      aria-label={`选择 ${preset.name}`}
+                      onClick={() => setSiteThemeColor(preset.hex)}
+                      className={`h-6 w-6 rounded-full border transition-transform hover:scale-105 ${
+                        siteThemeColor.toUpperCase() === preset.hex
+                          ? 'border-[#111827] ring-2 ring-[#111827]/20'
+                          : 'border-black/10'
+                      }`}
+                      style={{ backgroundColor: preset.hex }}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSiteThemeColor(DEFAULT_THEME_COLOR)}
+                  className="text-xs font-medium text-[#6B7280] hover:text-[#111827]"
+                >
+                  恢复默认 (#F26BAA)
+                </button>
+              </div>
             </div>
 
             <div className="pt-2">
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#F38020] px-4 py-2 text-sm font-medium text-white hover:bg-[#E06D10] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-on hover:bg-brand-hover disabled:opacity-60"
               >
                 <FloppyDisk size={16} aria-hidden="true" />
                 <span>{saving ? '保存中...' : '保存站点配置'}</span>
@@ -399,7 +455,7 @@ export function AdminSettingsPage() {
                 aria-checked={oidcEnabled}
                 onClick={() => setOidcEnabled((v) => !v)}
                 className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                  oidcEnabled ? 'bg-[#F38020]' : 'bg-[#D1D5DB]'
+                  oidcEnabled ? 'bg-brand' : 'bg-[#D1D5DB]'
                 }`}
               >
                 <span
@@ -421,7 +477,7 @@ export function AdminSettingsPage() {
                   value={issuerUrl}
                   onChange={(e) => setIssuerUrl(e.target.value)}
                   placeholder="https://auth.example.com/realms/studio"
-                  className="flex-1 rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#F38020] focus:outline-none"
+                  className="flex-1 rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-brand focus:outline-none"
                 />
                 <button
                   type="button"
@@ -451,7 +507,7 @@ export function AdminSettingsPage() {
                   value={clientId}
                   onChange={(e) => setClientId(e.target.value)}
                   placeholder="101taskmgr-client"
-                  className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] focus:border-[#F38020] focus:outline-none"
+                  className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] focus:border-brand focus:outline-none"
                 />
               </div>
 
@@ -464,7 +520,7 @@ export function AdminSettingsPage() {
                   type="text"
                   value={buttonLabel}
                   onChange={(e) => setButtonLabel(e.target.value)}
-                  className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] focus:border-[#F38020] focus:outline-none"
+                  className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] focus:border-brand focus:outline-none"
                 />
               </div>
             </div>
@@ -486,7 +542,7 @@ export function AdminSettingsPage() {
                     ? `已配置 (${clientSecretMasked})，留空则保持不变`
                     : '输入 Keycloak Client Secret'
                 }
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#F38020] focus:outline-none"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-brand focus:outline-none"
               />
               {hasClientSecret && (
                 <label className="mt-2 inline-flex items-center gap-2 text-xs text-[#6B7280]">
@@ -513,7 +569,7 @@ export function AdminSettingsPage() {
                 type="text"
                 value={scopes}
                 onChange={(e) => setScopes(e.target.value)}
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 font-mono text-xs text-[#111827] focus:border-[#F38020] focus:outline-none"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 font-mono text-xs text-[#111827] focus:border-brand focus:outline-none"
               />
             </div>
 
@@ -521,7 +577,7 @@ export function AdminSettingsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#F38020] px-4 py-2 text-sm font-medium text-white hover:bg-[#E06D10] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-on hover:bg-brand-hover disabled:opacity-60"
               >
                 <FloppyDisk size={16} aria-hidden="true" />
                 <span>{saving ? '保存中...' : '保存 Keycloak 配置'}</span>

@@ -1,9 +1,21 @@
 @import "tailwindcss";
 
+:root {
+  --brand-base: #F26BAA;
+  --brand-hover: #D55E96;
+  --brand-soft: #FEF2F7;
+  --brand-border: #FBD0E4;
+  --brand-strong: #AE4D7A;
+  --brand-on: #FFFFFF;
+}
+
 @theme {
-  --color-brand: #f38020;
-  --color-brand-hover: #e06d10;
-  --color-brand-soft: #fff7ed;
+  --color-brand: var(--brand-base);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-border: var(--brand-border);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-on: var(--brand-on);
   --color-surface-sidebar: #fafafa;
   --color-surface-active: #f3f4f6;
   --color-border-hairline: #e5e7eb;
@@ -34,7 +46,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #f38020;
+    outline: 2px solid var(--brand-base);
     outline-offset: 2px;
   }
 }
@@ -91,18 +103,18 @@
   font-size: 0.825rem;
 }
 .task-markdown blockquote {
-  border-left: 3px solid #f38020;
+  border-left: 3px solid var(--brand-base);
   padding-left: 0.85rem;
   color: #4b5563;
   margin: 0.85em 0;
 }
 .task-markdown a {
-  color: #c2410c;
+  color: var(--brand-strong);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .task-markdown a:hover {
-  color: #9a3412;
+  color: var(--brand-base);
 }
 .task-markdown hr {
   border: 0;

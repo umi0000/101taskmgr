@@ -101,7 +101,7 @@ export function AdminUsersPage() {
             onChange={(e) => setQ(e.target.value)}
             placeholder="搜索成员姓名、账号或邮箱..."
             aria-label="搜索成员"
-            className="w-full rounded-lg border border-[#E5E7EB] bg-white py-2 pl-9 pr-3 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#F38020] focus:outline-none"
+            className="w-full rounded-lg border border-[#E5E7EB] bg-white py-2 pl-9 pr-3 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-brand focus:outline-none"
           />
         </div>
 
@@ -110,7 +110,7 @@ export function AdminUsersPage() {
             aria-label="按账号状态筛选"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'disabled')}
-            className="appearance-none rounded-lg border border-[#E5E7EB] bg-white py-2 pl-3 pr-8 text-sm font-medium text-[#374151] focus:border-[#F38020] focus:outline-none"
+            className="appearance-none rounded-lg border border-[#E5E7EB] bg-white py-2 pl-3 pr-8 text-sm font-medium text-[#374151] focus:border-brand focus:outline-none"
           >
             <option value="all">状态：全部成员</option>
             <option value="active">状态：已启用</option>
@@ -188,7 +188,7 @@ export function AdminUsersPage() {
                         onClick={() => togglePermission(u, 'task:manage')}
                         className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors disabled:opacity-50 ${
                           hasTask
-                            ? 'border-[#FED7AA] bg-[#FFF7ED] text-[#C2410C]'
+                            ? 'border-brand-border bg-brand-soft text-brand-strong'
                             : 'border-[#E5E7EB] bg-white text-[#6B7280] hover:border-[#D1D5DB]'
                         }`}
                       >
