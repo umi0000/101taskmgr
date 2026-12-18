@@ -6,7 +6,12 @@ import { requireAdminLive, requireAuth } from '../../middleware/auth';
 import { type AppHonoEnv, isProductionEnv } from '../../types/env';
 import { maskSecret } from '../../utils/crypto';
 import { AppError, ok, parseJsonBody } from '../../utils/http';
-import { fetchJwks, fetchOidcDiscovery, normalizeIssuerUrl } from '../../utils/oidc';
+import {
+  fetchJwks,
+  fetchOidcDiscovery,
+  normalizeIssuerUrl,
+  parseJwksJson,
+} from '../../utils/oidc';
 
 export const configRoutes = new Hono<AppHonoEnv>();
 
@@ -37,12 +42,16 @@ const updateSiteSchema = v.object({
 
 const updateOidcSchema = v.object({
   enabled: v.boolean(),
+  mode: v.optional(v.picklist(['backend_proxy', 'frontend_pkce'] as const), 'backend_proxy'),
   issuer_url: v.optional(optionalUrlSchema, ''),
   client_id: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(200)), ''),
   client_secret: v.optional(v.pipe(v.string(), v.maxLength(500))),
   clear_client_secret: v.optional(v.boolean(), false),
   scopes: v.optional(v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(300)), 'openid profile email'),
   button_label: v.optional(v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(80)), '使用 Keycloak 登录'),
+  authorization_endpoint: v.optional(optionalUrlSchema, ''),
+  token_endpoint: v.optional(optionalUrlSchema, ''),
+  jwks_json: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(50000)), ''),
 });
 
 const testOidcSchema = v.object({
@@ -54,9 +63,24 @@ const testOidcSchema = v.object({
   ),
 });
 
-export function buildOidcRedirectUri(requestUrl: string, canonicalUrl: string): string {
+export function buildOidcRedirectUri(
+  requestUrl: string,
+  canonicalUrl: string,
+  mode: 'backend_proxy' | 'frontend_pkce' = 'backend_proxy',
+): string {
   const base = canonicalUrl.trim() ? canonicalUrl.trim().replace(/\/+$/, '') : new URL(requestUrl).origin;
-  return `${base}/api/auth/oidc/callback`;
+  return mode === 'frontend_pkce'
+    ? `${base}/auth/oidc/callback`
+    : `${base}/api/auth/oidc/callback`;
+}
+
+function countJwksKeysSafe(raw: string): number {
+  if (!raw.trim()) return 0;
+  try {
+    return parseJwksJson(raw).length;
+  } catch {
+    return 0;
+  }
 }
 
 /**
@@ -64,10 +88,16 @@ export function buildOidcRedirectUri(requestUrl: string, canonicalUrl: string): 
  */
 configRoutes.get('/config/public', async (c) => {
   const runtime = await getRuntimeConfig(c.env);
+  const cfg = runtime.oidcConfig;
+  const mode = cfg.mode === 'frontend_pkce' ? 'frontend_pkce' : 'backend_proxy';
   const oidcReady =
-    runtime.oidcConfig.enabled &&
-    Boolean(runtime.oidcConfig.issuer_url) &&
-    Boolean(runtime.oidcConfig.client_id);
+    cfg.enabled &&
+    Boolean(cfg.issuer_url) &&
+    Boolean(cfg.client_id) &&
+    (mode === 'backend_proxy' ||
+      (Boolean(cfg.authorization_endpoint) &&
+        Boolean(cfg.token_endpoint) &&
+        countJwksKeysSafe(cfg.jwks_json) > 0));
 
   c.header('Cache-Control', 'public, max-age=15, stale-while-revalidate=30');
   return ok(c, {
@@ -81,7 +111,8 @@ configRoutes.get('/config/public', async (c) => {
     },
     oidc: {
       enabled: oidcReady,
-      button_label: runtime.oidcConfig.button_label,
+      mode,
+      button_label: cfg.button_label,
     },
   });
 });
@@ -91,13 +122,18 @@ configRoutes.get('/config/public', async (c) => {
  */
 configRoutes.get('/admin/settings', requireAuth(), requireAdminLive, async (c) => {
   const runtime = await getRuntimeConfig(c.env, true);
+  const mode = runtime.oidcConfig.mode === 'frontend_pkce' ? 'frontend_pkce' : 'backend_proxy';
   return ok(c, {
     site: runtime.siteConfig,
     oidc: {
       ...runtime.oidcConfig,
+      mode,
       has_client_secret: Boolean(runtime.oidcClientSecret),
       client_secret_masked: maskSecret(runtime.oidcClientSecret),
-      redirect_uri: buildOidcRedirectUri(c.req.url, runtime.siteConfig.canonical_url),
+      jwks_keys_count: countJwksKeysSafe(runtime.oidcConfig.jwks_json),
+      redirect_uri: buildOidcRedirectUri(c.req.url, runtime.siteConfig.canonical_url, mode),
+      backend_redirect_uri: buildOidcRedirectUri(c.req.url, runtime.siteConfig.canonical_url, 'backend_proxy'),
+      frontend_redirect_uri: buildOidcRedirectUri(c.req.url, runtime.siteConfig.canonical_url, 'frontend_pkce'),
     },
   });
 });
@@ -139,10 +175,14 @@ configRoutes.put('/admin/settings/site', requireAuth(), requireAdminLive, async 
   ]);
 
   invalidateRuntimeConfig(c.env.DB, false);
+  const refreshed = await getRuntimeConfig(c.env, true);
+  const mode = refreshed.oidcConfig.mode === 'frontend_pkce' ? 'frontend_pkce' : 'backend_proxy';
 
   return ok(c, {
     site: nextSiteConfig,
-    oidc_redirect_uri: buildOidcRedirectUri(c.req.url, nextSiteConfig.canonical_url),
+    oidc_redirect_uri: buildOidcRedirectUri(c.req.url, nextSiteConfig.canonical_url, mode),
+    backend_redirect_uri: buildOidcRedirectUri(c.req.url, nextSiteConfig.canonical_url, 'backend_proxy'),
+    frontend_redirect_uri: buildOidcRedirectUri(c.req.url, nextSiteConfig.canonical_url, 'frontend_pkce'),
   });
 });
 
@@ -155,20 +195,42 @@ configRoutes.put('/admin/settings/oidc', requireAuth(), requireAdminLive, async 
   const now = Date.now();
 
   const normalizedIssuer = body.issuer_url ? normalizeIssuerUrl(body.issuer_url) : '';
-  if (body.enabled && (!normalizedIssuer || !body.client_id)) {
-    throw new AppError(
-      400,
-      'OIDC_CONFIG_INCOMPLETE',
-      '启用 Keycloak OIDC 登录前，必须填写完整的 issuer_url 与 client_id',
-    );
+  const mode = body.mode;
+
+  if (body.jwks_json) {
+    // Validate JSON & non-empty keys array
+    parseJwksJson(body.jwks_json);
+  }
+
+  if (body.enabled) {
+    if (!normalizedIssuer || !body.client_id) {
+      throw new AppError(
+        400,
+        'OIDC_CONFIG_INCOMPLETE',
+        '启用 Keycloak OIDC 登录前，必须填写完整的 issuer_url 与 client_id',
+      );
+    }
+    if (mode === 'frontend_pkce') {
+      if (!body.authorization_endpoint || !body.token_endpoint || !body.jwks_json) {
+        throw new AppError(
+          400,
+          'OIDC_CONFIG_INCOMPLETE',
+          '前端 PKCE 直连模式启用前，请先点击「浏览器一键拉取配置与公钥」或填写 authorization_endpoint、token_endpoint 与 JWKS 公钥 JSON',
+        );
+      }
+    }
   }
 
   const nextOidcConfig = {
     enabled: body.enabled,
+    mode,
     issuer_url: normalizedIssuer,
     client_id: body.client_id,
     scopes: body.scopes,
     button_label: body.button_label,
+    authorization_endpoint: body.authorization_endpoint,
+    token_endpoint: body.token_endpoint,
+    jwks_json: body.jwks_json,
   };
 
   const stmts: D1PreparedStatement[] = [
@@ -201,6 +263,7 @@ configRoutes.put('/admin/settings/oidc', requireAuth(), requireAdminLive, async 
         targetId: 'oidc_config',
         detail: {
           enabled: nextOidcConfig.enabled,
+          mode: nextOidcConfig.mode,
           issuer_url: nextOidcConfig.issuer_url,
           client_id: nextOidcConfig.client_id,
         },
@@ -218,7 +281,10 @@ configRoutes.put('/admin/settings/oidc', requireAuth(), requireAdminLive, async 
       ...refreshed.oidcConfig,
       has_client_secret: Boolean(refreshed.oidcClientSecret),
       client_secret_masked: maskSecret(refreshed.oidcClientSecret),
-      redirect_uri: buildOidcRedirectUri(c.req.url, refreshed.siteConfig.canonical_url),
+      jwks_keys_count: countJwksKeysSafe(refreshed.oidcConfig.jwks_json),
+      redirect_uri: buildOidcRedirectUri(c.req.url, refreshed.siteConfig.canonical_url, mode),
+      backend_redirect_uri: buildOidcRedirectUri(c.req.url, refreshed.siteConfig.canonical_url, 'backend_proxy'),
+      frontend_redirect_uri: buildOidcRedirectUri(c.req.url, refreshed.siteConfig.canonical_url, 'frontend_pkce'),
     },
   });
 });

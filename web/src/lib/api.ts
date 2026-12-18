@@ -132,19 +132,25 @@ export const api = {
     canonical_url: string;
     theme_color: string;
   }) =>
-    rawRequest<{ site: AdminSettings['site']; oidc_redirect_uri: string }>(
-      '/api/admin/settings/site',
-      { method: 'PUT', body },
-    ).then((r) => r.data),
+    rawRequest<{
+      site: AdminSettings['site'];
+      oidc_redirect_uri: string;
+      backend_redirect_uri: string;
+      frontend_redirect_uri: string;
+    }>('/api/admin/settings/site', { method: 'PUT', body }).then((r) => r.data),
 
   updateOidcSettings: (body: {
     enabled: boolean;
+    mode: 'backend_proxy' | 'frontend_pkce';
     issuer_url: string;
     client_id: string;
     client_secret?: string;
     clear_client_secret?: boolean;
     scopes: string;
     button_label: string;
+    authorization_endpoint?: string;
+    token_endpoint?: string;
+    jwks_json?: string;
   }) =>
     rawRequest<{ oidc: AdminSettings['oidc'] }>('/api/admin/settings/oidc', {
       method: 'PUT',
@@ -196,6 +202,30 @@ export const api = {
     }>('/api/auth/admin/setup-credentials', {
       method: 'POST',
       body,
+      skipRefresh: true,
+    }).then((r) => r.data),
+
+  oidcPkceStart: () =>
+    rawRequest<{
+      nonce: string;
+      authorization_endpoint: string;
+      token_endpoint: string;
+      client_id: string;
+      scopes: string;
+      redirect_uri: string;
+    }>('/api/auth/oidc/pkce-start', {
+      method: 'POST',
+      skipRefresh: true,
+    }).then((r) => r.data),
+
+  oidcPkceExchange: (id_token: string) =>
+    rawRequest<{
+      access_token: string;
+      expires_in: number;
+      user: AuthUser;
+    }>('/api/auth/oidc/pkce-exchange', {
+      method: 'POST',
+      body: { id_token },
       skipRefresh: true,
     }).then((r) => r.data),
 

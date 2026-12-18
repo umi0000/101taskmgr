@@ -27,7 +27,10 @@ import {
   buildPkceChallenge,
   exchangeCodeForTokens,
   fetchOidcDiscovery,
+  parseJwksJson,
   verifyOidcIdToken,
+  verifyOidcIdTokenWithKeys,
+  type VerifiedIdTokenClaims,
 } from '../../utils/oidc';
 import { buildOidcRedirectUri } from '../config/routes';
 
@@ -37,6 +40,7 @@ const ACCESS_TOKEN_TTL_SEC = 15 * 60;          // 15 minutes
 const SETUP_TOKEN_TTL_SEC = 10 * 60;           // 10 minutes
 const REFRESH_TOKEN_TTL_SEC = 14 * 24 * 3600;  // 14 days
 const OIDC_STATE_TTL_SEC = 5 * 60;             // 5 minutes
+const OIDC_PKCE_NONCE_COOKIE_NAME = 'oidc_pkce_nonce';
 
 interface UserRow {
   id: string;
@@ -54,6 +58,77 @@ interface OidcStateCookiePayload {
   code_verifier: string;
   redirect_to: string;
   exp: number;
+}
+
+interface OidcPkceNonceCookiePayload {
+  nonce: string;
+  exp: number;
+}
+
+const pkceExchangeSchema = v.object({
+  id_token: v.pipe(v.string(), v.trim(), v.minLength(10, '缺少有效的 id_token'), v.maxLength(16384)),
+});
+
+async function completeOidcUserLogin(
+  c: Context<AppHonoEnv>,
+  claims: VerifiedIdTokenClaims,
+  jwtKey: CryptoKey,
+) {
+  const now = Date.now();
+  const newUserId = generateUlid(now);
+  const username = claims.preferred_username?.trim() || claims.email?.trim() || claims.sub;
+  const displayName = claims.name?.trim() || username;
+  const email = claims.email?.trim() || null;
+
+  const userRow = await c.env.DB.prepare(
+    `INSERT INTO users
+      (id, role, username, display_name, email, keycloak_sub, permissions, status, last_login_at, created_at, updated_at)
+     VALUES (?, 'user', ?, ?, ?, ?, 0, 'active', ?, ?, ?)
+     ON CONFLICT(keycloak_sub) DO UPDATE SET
+      username = excluded.username,
+      display_name = excluded.display_name,
+      email = excluded.email,
+      last_login_at = excluded.last_login_at,
+      updated_at = excluded.updated_at
+     RETURNING id, role, username, display_name, email, permissions, status`,
+  )
+    .bind(newUserId, username, displayName, email, claims.sub, now, now, now)
+    .first<UserRow>();
+
+  if (!userRow) {
+    throw new AppError(500, 'USER_UPSERT_FAILED', '同步 Keycloak 用户信息失败');
+  }
+  if (userRow.status !== 'active') {
+    throw new AppError(403, 'USER_DISABLED', '当前账号已被管理员禁用');
+  }
+
+  const rawRefresh = randomToken(32);
+  const refreshHash = await sha256Hex(rawRefresh);
+  const refreshExpiresAt = now + REFRESH_TOKEN_TTL_SEC * 1000;
+
+  await c.env.DB.prepare(
+    `INSERT INTO sessions (id, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)`,
+  )
+    .bind(refreshHash, userRow.id, refreshExpiresAt, now)
+    .run();
+
+  const accessToken = await signAccessJwt(
+    {
+      sub: userRow.id,
+      role: userRow.role,
+      perm: userRow.permissions,
+    },
+    jwtKey,
+    ACCESS_TOKEN_TTL_SEC,
+  );
+
+  setAuthCookies(c, accessToken, ACCESS_TOKEN_TTL_SEC, rawRefresh);
+
+  return {
+    access_token: accessToken,
+    expires_in: ACCESS_TOKEN_TTL_SEC,
+    user: formatUser(userRow),
+  };
 }
 
 const adminLoginSchema = v.object({
@@ -442,67 +517,113 @@ authRoutes.get('/oidc/callback', async (c) => {
     expectedNonce: statePayload.nonce,
   });
 
-  const now = Date.now();
-  const newUserId = generateUlid(now);
-  const username = claims.preferred_username?.trim() || claims.email?.trim() || claims.sub;
-  const displayName = claims.name?.trim() || username;
-  const email = claims.email?.trim() || null;
-
-  // Upsert Keycloak user without overwriting role or admin-assigned permissions
-  const userRow = await c.env.DB.prepare(
-    `INSERT INTO users
-      (id, role, username, display_name, email, keycloak_sub, permissions, status, last_login_at, created_at, updated_at)
-     VALUES (?, 'user', ?, ?, ?, ?, 0, 'active', ?, ?, ?)
-     ON CONFLICT(keycloak_sub) DO UPDATE SET
-      username = excluded.username,
-      display_name = excluded.display_name,
-      email = excluded.email,
-      last_login_at = excluded.last_login_at,
-      updated_at = excluded.updated_at
-     RETURNING id, role, username, display_name, email, permissions, status`,
-  )
-    .bind(newUserId, username, displayName, email, claims.sub, now, now, now)
-    .first<UserRow>();
-
-  if (!userRow) {
-    throw new AppError(500, 'USER_UPSERT_FAILED', '同步 Keycloak 用户信息失败');
-  }
-  if (userRow.status !== 'active') {
-    throw new AppError(403, 'USER_DISABLED', '当前账号已被管理员禁用');
-  }
-
-  const rawRefresh = randomToken(32);
-  const refreshHash = await sha256Hex(rawRefresh);
-  const refreshExpiresAt = now + REFRESH_TOKEN_TTL_SEC * 1000;
-
-  await c.env.DB.prepare(
-    `INSERT INTO sessions (id, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)`,
-  )
-    .bind(refreshHash, userRow.id, refreshExpiresAt, now)
-    .run();
-
-  const accessToken = await signAccessJwt(
-    {
-      sub: userRow.id,
-      role: userRow.role,
-      perm: userRow.permissions,
-    },
-    jwtKey,
-    ACCESS_TOKEN_TTL_SEC,
-  );
-
-  setAuthCookies(c, accessToken, ACCESS_TOKEN_TTL_SEC, rawRefresh);
+  const sessionResult = await completeOidcUserLogin(c, claims, jwtKey);
 
   // If client explicitly requests JSON (e.g., API test), return JSON; otherwise redirect to frontend
   if (c.req.query('format') === 'json') {
-    return ok(c, {
-      access_token: accessToken,
-      expires_in: ACCESS_TOKEN_TTL_SEC,
-      user: formatUser(userRow),
-    });
+    return ok(c, sessionResult);
   }
 
   return c.redirect(sanitizeRedirectPath(statePayload.redirect_to), 302);
+});
+
+/**
+ * Frontend PKCE Direct Mode (Step 1):
+ * Issues a server-signed one-time nonce HttpOnly cookie and returns public Keycloak endpoints
+ * so the browser can perform Authorization Code + PKCE directly (0 Worker outbound requests).
+ */
+authRoutes.post('/oidc/pkce-start', async (c) => {
+  const runtime = await getRuntimeConfig(c.env);
+  const { oidcConfig, siteConfig, jwtKey } = runtime;
+
+  if (
+    !oidcConfig.enabled ||
+    oidcConfig.mode !== 'frontend_pkce' ||
+    !oidcConfig.issuer_url ||
+    !oidcConfig.client_id ||
+    !oidcConfig.authorization_endpoint ||
+    !oidcConfig.token_endpoint ||
+    !oidcConfig.jwks_json
+  ) {
+    throw new AppError(400, 'OIDC_PKCE_NOT_CONFIGURED', '前端 PKCE 直连模式未启用或配置不完整');
+  }
+
+  const nonce = randomToken(16);
+  const payload: OidcPkceNonceCookiePayload = {
+    nonce,
+    exp: Math.floor(Date.now() / 1000) + OIDC_STATE_TTL_SEC,
+  };
+  const signedNonce = await signStatePayload(
+    payload as unknown as Record<string, unknown>,
+    jwtKey,
+  );
+
+  setCookie(c, OIDC_PKCE_NONCE_COOKIE_NAME, signedNonce, {
+    httpOnly: true,
+    secure: isSecureRequest(c),
+    sameSite: 'Lax',
+    path: '/api/auth/oidc',
+    maxAge: OIDC_STATE_TTL_SEC,
+  });
+
+  return ok(c, {
+    nonce,
+    authorization_endpoint: oidcConfig.authorization_endpoint,
+    token_endpoint: oidcConfig.token_endpoint,
+    client_id: oidcConfig.client_id,
+    scopes: oidcConfig.scopes || 'openid profile email',
+    redirect_uri: buildOidcRedirectUri(c.req.url, siteConfig.canonical_url, 'frontend_pkce'),
+  });
+});
+
+/**
+ * Frontend PKCE Direct Mode (Step 2):
+ * Accepts the id_token obtained by the browser from Keycloak, verifies RS256/ES256 signature
+ * locally using the D1-stored JWKS public keys + server-issued nonce cookie (0 Worker outbound calls).
+ */
+authRoutes.post('/oidc/pkce-exchange', async (c) => {
+  const rawNonceCookie = getCookie(c, OIDC_PKCE_NONCE_COOKIE_NAME);
+  deleteCookie(c, OIDC_PKCE_NONCE_COOKIE_NAME, {
+    path: '/api/auth/oidc',
+    secure: isSecureRequest(c),
+  });
+
+  if (!rawNonceCookie) {
+    throw new AppError(400, 'OIDC_NONCE_MISSING', '登录防重放凭证已过期或缺失，请重新发起登录');
+  }
+
+  const body = await parseJsonBody(c, pkceExchangeSchema);
+  const runtime = await getRuntimeConfig(c.env);
+  const { oidcConfig, jwtKey } = runtime;
+
+  if (
+    !oidcConfig.enabled ||
+    oidcConfig.mode !== 'frontend_pkce' ||
+    !oidcConfig.issuer_url ||
+    !oidcConfig.client_id ||
+    !oidcConfig.jwks_json
+  ) {
+    throw new AppError(400, 'OIDC_PKCE_NOT_CONFIGURED', '前端 PKCE 直连模式未启用或配置不完整');
+  }
+
+  const noncePayload = await verifyStatePayload<OidcPkceNonceCookiePayload>(rawNonceCookie, jwtKey);
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!noncePayload || noncePayload.exp <= nowSec || !noncePayload.nonce) {
+    throw new AppError(400, 'OIDC_NONCE_EXPIRED', '登录会话已过期，请重新发起登录');
+  }
+
+  const keys = parseJwksJson(oidcConfig.jwks_json);
+  const claims = await verifyOidcIdTokenWithKeys({
+    idToken: body.id_token,
+    expectedIssuer: oidcConfig.issuer_url,
+    clientId: oidcConfig.client_id,
+    expectedNonce: noncePayload.nonce,
+    keys,
+    cacheNamespace: `static-jwks:${oidcConfig.issuer_url}`,
+  });
+
+  const sessionResult = await completeOidcUserLogin(c, claims, jwtKey);
+  return ok(c, sessionResult);
 });
 
 /**

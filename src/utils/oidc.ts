@@ -10,15 +10,28 @@ export interface OidcDiscovery {
   end_session_endpoint?: string;
 }
 
-interface JwkKey extends JsonWebKey {
+export interface JwkKey extends JsonWebKey {
   kid?: string;
   use?: string;
   alg?: string;
   kty: string;
 }
 
-interface JwksDocument {
+export interface JwksDocument {
   keys: JwkKey[];
+}
+
+export function parseJwksJson(raw: string): JwkKey[] {
+  let parsed: Partial<JwksDocument>;
+  try {
+    parsed = JSON.parse(raw) as Partial<JwksDocument>;
+  } catch {
+    throw new AppError(400, 'OIDC_INVALID_JWKS', 'JWKS 公钥不是合法的 JSON 格式');
+  }
+  if (!Array.isArray(parsed.keys) || parsed.keys.length === 0) {
+    throw new AppError(400, 'OIDC_INVALID_JWKS', 'JWKS JSON 中必须包含非空的 keys 公钥数组');
+  }
+  return parsed.keys;
 }
 
 export interface VerifiedIdTokenClaims {
@@ -252,11 +265,14 @@ export async function exchangeCodeForTokens(params: {
   return { id_token: body.id_token, access_token: body.access_token };
 }
 
-export async function verifyOidcIdToken(params: {
+export async function verifyOidcIdTokenWithKeys(params: {
   idToken: string;
-  discovery: OidcDiscovery;
+  expectedIssuer: string;
   clientId: string;
   expectedNonce: string;
+  keys: JwkKey[];
+  cacheNamespace: string;
+  refreshKeys?: () => Promise<JwkKey[]>;
 }): Promise<VerifiedIdTokenClaims> {
   const parts = params.idToken.split('.');
   if (parts.length !== 3) {
@@ -283,23 +299,25 @@ export async function verifyOidcIdToken(params: {
     throw new AppError(401, 'OIDC_UNSUPPORTED_ALG', `不支持的 ID Token 签名算法: ${alg ?? 'unknown'}`);
   }
 
-  // Locate matching JWK; refresh JWKS once on kid miss to handle key rotation
-  let keys = await fetchJwks(params.discovery.jwks_uri, false);
   const findKey = (list: JwkKey[]) =>
     header.kid
       ? list.find((k) => k.kid === header.kid && (!k.use || k.use === 'sig'))
       : list.find((k) => !k.use || k.use === 'sig');
 
-  let matchedJwk = findKey(keys);
-  if (!matchedJwk) {
-    keys = await fetchJwks(params.discovery.jwks_uri, true);
-    matchedJwk = findKey(keys);
+  let matchedJwk = findKey(params.keys);
+  if (!matchedJwk && params.refreshKeys) {
+    const refreshed = await params.refreshKeys();
+    matchedJwk = findKey(refreshed);
   }
   if (!matchedJwk) {
-    throw new AppError(401, 'OIDC_KEY_NOT_FOUND', '未在 Keycloak JWKS 中找到匹配的验签公钥');
+    throw new AppError(
+      401,
+      'OIDC_KEY_NOT_FOUND',
+      '未在 Keycloak JWKS 中找到匹配的验签公钥（如 Keycloak 轮换过密钥，请在后台重新同步 JWKS）',
+    );
   }
 
-  const keyCacheId = `${params.discovery.jwks_uri}:${matchedJwk.kid ?? 'default'}:${alg}`;
+  const keyCacheId = `${params.cacheNamespace}:${matchedJwk.kid ?? 'default'}:${alg}`;
   const cryptoKey = await importVerificationKey(matchedJwk, alg, keyCacheId);
 
   const verifyAlgo: Parameters<SubtleCrypto['verify']>[0] =
@@ -320,7 +338,7 @@ export async function verifyOidcIdToken(params: {
   if (!claims.sub || typeof claims.sub !== 'string') {
     throw new AppError(401, 'OIDC_INVALID_CLAIMS', 'ID Token 缺少 sub 标识');
   }
-  if (claims.iss !== params.discovery.issuer) {
+  if (normalizeIssuerUrl(claims.iss ?? '') !== normalizeIssuerUrl(params.expectedIssuer)) {
     throw new AppError(401, 'OIDC_INVALID_CLAIMS', 'ID Token issuer 不匹配');
   }
   if (typeof claims.exp !== 'number' || claims.exp + CLOCK_SKEW_SEC <= nowSec) {
@@ -339,4 +357,22 @@ export async function verifyOidcIdToken(params: {
   }
 
   return claims as VerifiedIdTokenClaims;
+}
+
+export async function verifyOidcIdToken(params: {
+  idToken: string;
+  discovery: OidcDiscovery;
+  clientId: string;
+  expectedNonce: string;
+}): Promise<VerifiedIdTokenClaims> {
+  const keys = await fetchJwks(params.discovery.jwks_uri, false);
+  return verifyOidcIdTokenWithKeys({
+    idToken: params.idToken,
+    expectedIssuer: params.discovery.issuer,
+    clientId: params.clientId,
+    expectedNonce: params.expectedNonce,
+    keys,
+    cacheNamespace: params.discovery.jwks_uri,
+    refreshKeys: () => fetchJwks(params.discovery.jwks_uri, true),
+  });
 }

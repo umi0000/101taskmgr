@@ -26,6 +26,8 @@ export interface ManagedUser extends AuthUser {
   updated_at?: number;
 }
 
+export type OidcMode = 'backend_proxy' | 'frontend_pkce';
+
 export interface PublicConfig {
   env_mode: 'production' | 'preview';
   site: {
@@ -37,6 +39,7 @@ export interface PublicConfig {
   };
   oidc: {
     enabled: boolean;
+    mode: OidcMode;
     button_label: string;
   };
 }
@@ -52,13 +55,20 @@ export interface AdminSettings {
   };
   oidc: {
     enabled: boolean;
+    mode: OidcMode;
     issuer_url: string;
     client_id: string;
     scopes: string;
     button_label: string;
+    authorization_endpoint: string;
+    token_endpoint: string;
+    jwks_json: string;
+    jwks_keys_count: number;
     has_client_secret: boolean;
     client_secret_masked: string;
     redirect_uri: string;
+    backend_redirect_uri: string;
+    frontend_redirect_uri: string;
   };
 }
 

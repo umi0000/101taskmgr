@@ -45,6 +45,7 @@ const DEFAULT_PUBLIC_CONFIG: PublicConfig = {
   },
   oidc: {
     enabled: false,
+    mode: 'backend_proxy',
     button_label: '使用 Keycloak 登录',
   },
 };

@@ -102,6 +102,7 @@
     },
     "oidc": {
       "enabled": false,
+      "mode": "backend_proxy",
       "button_label": "使用 Keycloak 登录"
     }
   }
@@ -163,14 +164,21 @@
 ```json
 {
   "enabled": true,
+  "mode": "frontend_pkce",
   "issuer_url": "https://auth.example.com/realms/studio",
   "client_id": "studio-panel",
   "client_secret": "your-keycloak-client-secret",
   "clear_client_secret": false,
   "scopes": "openid profile email",
-  "button_label": "使用工作室 SSO 登录"
+  "button_label": "使用工作室 SSO 登录",
+  "authorization_endpoint": "https://auth.example.com/realms/studio/protocol/openid-connect/auth",
+  "token_endpoint": "https://auth.example.com/realms/studio/protocol/openid-connect/token",
+  "jwks_json": "{\"keys\":[...]}"
 }
 ```
+- **双模式说明**:
+  - `mode = "backend_proxy"`（默认）：Worker 主动访问 Keycloak 拉取 Discovery / JWKS 并换取 Token，回调地址为 `/api/auth/oidc/callback`。
+  - `mode = "frontend_pkce"`（Worker 零回源）：浏览器直接与 Keycloak 完成 PKCE 换取 `id_token`，Worker 仅使用 D1 中的 `jwks_json` 本地验签，回调地址为 `/auth/oidc/callback`（需填写 `authorization_endpoint`、`token_endpoint`、`jwks_json`，可在后台点击一键拉取）。
 - **密钥更新规则**:
   - 省略 `client_secret` 或传 `""`（且 `clear_client_secret` 不为 `true`）：**保留数据库中已有的密钥不变**。
   - 传入非空 `client_secret`：覆盖更新为新密钥。
@@ -264,13 +272,24 @@
   - `redirect`（可选）：登录成功后跳转的前端站内相对路径（必须以 `/` 开头且非 `//`，默认 `/`）。
 - **行为**: 写入短期签名 `oidc_state` Cookie（含 `state`、`nonce`、PKCE `code_verifier`），返回 `302` 重定向至 Keycloak 授权页。若管理员未启用 OIDC，返回 `400 OIDC_NOT_CONFIGURED`。
 
-### 3.4 Keycloak OIDC 回调
+### 3.4 Keycloak OIDC 回调（服务端代理模式）
 - **Endpoint**: `GET /api/auth/oidc/callback`
 - **认证**: 公开（由 Keycloak 浏览器回调触发）
 - **Query 参数**:
   - `code`、`state`（Keycloak 自动附带）
   - `format=json`（可选，仅用于自动化测试直接返回 JSON 而非 302 跳转）
 - **行为**: 校验 state/nonce/PKCE 与 RS256/ES256 ID Token 签名，自动注册或更新普通成员账号（保留管理员此前授予的权限），写入 `access_token` 与 `refresh_token` Cookie，并 `302` 重定向至 `redirect` 路径。
+
+### 3.4.1 前端 PKCE 直连模式：初始化 Nonce（Worker 零回源）
+- **Endpoint**: `POST /api/auth/oidc/pkce-start`
+- **认证**: 公开（需后台启用 `mode = "frontend_pkce"`）
+- **行为**: 服务端签发一次性随机 `nonce` 写入签名 `HttpOnly` Cookie (`oidc_pkce_nonce`)，并返回 `nonce`、`authorization_endpoint`、`token_endpoint`、`client_id`、`scopes`、`redirect_uri`（`/auth/oidc/callback`）供前端浏览器发起 PKCE 跳转。
+
+### 3.4.2 前端 PKCE 直连模式：提交 ID Token 本地验签登录
+- **Endpoint**: `POST /api/auth/oidc/pkce-exchange`
+- **认证**: 公开（需携带 `oidc_pkce_nonce` Cookie）
+- **请求体**: `{ "id_token": "<Keycloak 签名的 RS256/ES256 ID Token>" }`
+- **行为**: 消费并校验 `oidc_pkce_nonce` Cookie，使用 D1 中存储的 `jwks_json` 公钥在 Worker 本地完成 RS256/ES256 验签与 Claims 校验（全程 0 次出站网络请求），同步用户并签发系统会话与 Cookie。
 
 ### 3.5 刷新 Access Token
 - **Endpoint**: `POST /api/auth/refresh`

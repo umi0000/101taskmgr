@@ -14,10 +14,14 @@ export const DEFAULT_SITE_CONFIG = {
 
 export const DEFAULT_OIDC_CONFIG = {
   enabled: false,
+  mode: 'backend_proxy' as const,
   issuer_url: '',
   client_id: '',
   scopes: 'openid profile email',
   button_label: '使用 Keycloak 登录',
+  authorization_endpoint: '',
+  token_endpoint: '',
+  jwks_json: '',
 };
 
 interface MigrationStep {

@@ -629,4 +629,99 @@ describe('Full Production Workflow: Admin Setup, Keycloak OIDC, Permissions, Tas
     expect(logs.status).toBe(200);
     expect((logs.body.data?.length ?? 0) > 0).toBe(true);
   });
+
+  it('supports frontend_pkce direct mode with local JWKS verification and 0 Worker outbound fetch calls', async () => {
+    const keyPair = (await crypto.subtle.generateKey(
+      {
+        name: 'RSASSA-PKCS1-v1_5',
+        modulusLength: 2048,
+        publicExponent: new Uint8Array([1, 0, 1]),
+        hash: 'SHA-256',
+      },
+      true,
+      ['sign', 'verify'],
+    )) as CryptoKeyPair;
+    const publicJwk = (await crypto.subtle.exportKey('jwk', keyPair.publicKey)) as JsonWebKey;
+    const issuer = 'https://offline-sso.example.test/realms/studio';
+    const kid = 'static-pkce-kid-1';
+
+    // Prove Worker makes ZERO outbound HTTP requests in frontend_pkce mode
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new Error('Worker must not make outbound fetch in frontend_pkce mode');
+      }),
+    );
+
+    const savePkce = await req<{ oidc: { mode: string; jwks_keys_count: number; redirect_uri: string } }>(
+      app,
+      proxy.env,
+      '/api/admin/settings/oidc',
+      {
+        method: 'PUT',
+        token: adminToken,
+        body: {
+          enabled: true,
+          mode: 'frontend_pkce',
+          issuer_url: issuer,
+          client_id: '101taskmgr-client',
+          authorization_endpoint: `${issuer}/protocol/openid-connect/auth`,
+          token_endpoint: `${issuer}/protocol/openid-connect/token`,
+          jwks_json: JSON.stringify({ keys: [{ ...publicJwk, kid, use: 'sig', alg: 'RS256' }] }),
+          button_label: '前端 PKCE 登录',
+        },
+      },
+    );
+    expect(savePkce.status).toBe(200);
+    expect(savePkce.body.data?.oidc.mode).toBe('frontend_pkce');
+    expect(savePkce.body.data?.oidc.jwks_keys_count).toBe(1);
+    expect(savePkce.body.data?.oidc.redirect_uri).toBe('https://panel.studio.test/auth/oidc/callback');
+
+    const start = await req<{ nonce: string; authorization_endpoint: string; token_endpoint: string }>(
+      app,
+      proxy.env,
+      '/api/auth/oidc/pkce-start',
+      { method: 'POST' },
+    );
+    expect(start.status).toBe(200);
+    const nonce = start.body.data!.nonce;
+    const nonceCookie = extractCookies(start.headers);
+    expect(nonceCookie).toContain('oidc_pkce_nonce=');
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    const idToken = await signTestRs256Jwt(keyPair.privateKey, kid, {
+      iss: issuer,
+      aud: '101taskmgr-client',
+      sub: 'kc-sub-dave-pkce',
+      nonce,
+      iat: nowSec,
+      exp: nowSec + 300,
+      preferred_username: 'dave',
+      name: 'Dave',
+      email: 'dave@studio.test',
+    });
+
+    // Exchange id_token locally without any outbound fetch
+    const exchanged = await req<{ access_token: string; user: { username: string } }>(
+      app,
+      proxy.env,
+      '/api/auth/oidc/pkce-exchange',
+      {
+        method: 'POST',
+        cookie: nonceCookie,
+        body: { id_token: idToken },
+      },
+    );
+    expect(exchanged.status).toBe(200);
+    expect(exchanged.body.data?.user.username).toBe('dave');
+    expect(exchanged.body.data?.access_token).toBeTruthy();
+
+    // Missing nonce cookie must be rejected
+    const noCookie = await req(app, proxy.env, '/api/auth/oidc/pkce-exchange', {
+      method: 'POST',
+      body: { id_token: idToken },
+    });
+    expect(noCookie.status).toBe(400);
+    expect(noCookie.body.error?.code).toBe('OIDC_NONCE_MISSING');
+  });
 });

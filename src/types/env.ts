@@ -32,12 +32,18 @@ export interface SiteConfig {
   theme_color: string;
 }
 
+export type OidcMode = 'backend_proxy' | 'frontend_pkce';
+
 export interface OidcConfig {
   enabled: boolean;
+  mode: OidcMode;
   issuer_url: string;
   client_id: string;
   scopes: string;
   button_label: string;
+  authorization_endpoint: string;
+  token_endpoint: string;
+  jwks_json: string;
 }
 
 export function isProductionEnv(env: Env): boolean {

@@ -3,6 +3,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { api, ApiClientError } from '../lib/api';
+import {
+  createPkceChallengeS256,
+  generateRandomBase64Url,
+  savePkceSession,
+} from '../lib/pkce';
 
 export function LoginPage() {
   const { publicConfig, user, requireCredentialSetup, loading, setAuthSession } = useApp();
@@ -15,6 +20,7 @@ export function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [oidcStarting, setOidcStarting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
@@ -36,10 +42,48 @@ export function LoginPage() {
 
   const redirectPath = searchParams.get('redirect') || '/tasks';
 
-  const handleOidcLogin = () => {
+  const handleOidcLogin = async () => {
     const safeRedirect =
       redirectPath.startsWith('/') && !redirectPath.startsWith('//') ? redirectPath : '/tasks';
-    window.location.href = `/api/auth/oidc/login?redirect=${encodeURIComponent(safeRedirect)}`;
+
+    if (publicConfig.oidc.mode !== 'frontend_pkce') {
+      window.location.href = `/api/auth/oidc/login?redirect=${encodeURIComponent(safeRedirect)}`;
+      return;
+    }
+
+    setErrorMsg('');
+    setOidcStarting(true);
+    try {
+      const start = await api.oidcPkceStart();
+      const state = generateRandomBase64Url(16);
+      const codeVerifier = generateRandomBase64Url(32);
+      const codeChallenge = await createPkceChallengeS256(codeVerifier);
+
+      savePkceSession({
+        state,
+        code_verifier: codeVerifier,
+        token_endpoint: start.token_endpoint,
+        client_id: start.client_id,
+        redirect_uri: start.redirect_uri,
+        redirect_to: safeRedirect,
+        created_at: Date.now(),
+      });
+
+      const authUrl = new URL(start.authorization_endpoint);
+      authUrl.searchParams.set('response_type', 'code');
+      authUrl.searchParams.set('client_id', start.client_id);
+      authUrl.searchParams.set('redirect_uri', start.redirect_uri);
+      authUrl.searchParams.set('scope', start.scopes || 'openid profile email');
+      authUrl.searchParams.set('state', state);
+      authUrl.searchParams.set('nonce', start.nonce);
+      authUrl.searchParams.set('code_challenge', codeChallenge);
+      authUrl.searchParams.set('code_challenge_method', 'S256');
+
+      window.location.href = authUrl.toString();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiClientError ? err.message : '发起 Keycloak 登录失败');
+      setOidcStarting(false);
+    }
   };
 
   const handleAdminSubmit = async (e: React.FormEvent) => {
@@ -94,13 +138,24 @@ export function LoginPage() {
         {/* Keycloak OIDC Member Login */}
         {oidcEnabled && (
           <div className="space-y-4">
+            {errorMsg && !showAdminForm && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2.5 text-xs text-[#B91C1C]"
+              >
+                <WarningCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
             <button
               type="button"
+              disabled={oidcStarting}
               onClick={handleOidcLogin}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-brand-on transition-colors hover:bg-brand-hover"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-brand-on transition-colors hover:bg-brand-hover disabled:opacity-60"
             >
               <SignIn size={18} aria-hidden="true" />
-              <span>{publicConfig.oidc.button_label || '使用 Keycloak 登录'}</span>
+              <span>{oidcStarting ? '正在跳转 Keycloak...' : publicConfig.oidc.button_label || '使用 Keycloak 登录'}</span>
             </button>
 
             <div className="relative flex items-center py-1">

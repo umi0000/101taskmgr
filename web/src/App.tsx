@@ -5,6 +5,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import { AdminSettingsPage } from './pages/AdminSettingsPage';
 import { AdminUsersPage } from './pages/AdminUsersPage';
 import { LoginPage } from './pages/LoginPage';
+import { OidcCallbackPage } from './pages/OidcCallbackPage';
 import { ResourceFormPage } from './pages/ResourceFormPage';
 import { ResourcesPage } from './pages/ResourcesPage';
 import { SetupCredentialsPage } from './pages/SetupCredentialsPage';
@@ -61,6 +62,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/auth/oidc/callback" element={<OidcCallbackPage />} />
       <Route
         path="/setup-credentials"
         element={
