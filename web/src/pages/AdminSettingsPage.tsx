@@ -514,7 +514,7 @@ export function AdminSettingsPage() {
                 >
                   <p className="text-xs font-semibold text-[#111827]">服务端代理模式</p>
                   <p className="mt-1 text-[11px] leading-relaxed text-[#6B7280]">
-                    CF Worker 主动回源换 Token 并自动拉取公钥；适合 Worker 可直连 Keycloak 的环境
+                    CF Worker 主动回源换 Token 并自动拉取公钥
                   </p>
                 </button>
 
@@ -531,7 +531,7 @@ export function AdminSettingsPage() {
                     前端 PKCE 直连模式（Worker 零回源）
                   </p>
                   <p className="mt-1 text-[11px] leading-relaxed text-[#6B7280]">
-                    浏览器直换 id_token，Worker 用 D1 公钥本地验签，彻底避开 Worker 回源 525
+                    浏览器直换 id_token，work本地公钥验证
                   </p>
                 </button>
               </div>
