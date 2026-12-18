@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "115taskmgr",
+  "name": "101taskmgr",
   "main": "src/index.ts",
   "compatibility_date": "2025-10-01",
   "preview_urls": true,
@@ -20,6 +20,16 @@
   ],
   "triggers": {
     "crons": ["0 3 * * *"]
+  },
+  "previews": {
+    "vars": {
+      "APP_ENV": "preview"
+    },
+    "d1_databases": [
+      {
+        "binding": "DB"
+      }
+    ]
   },
   "env": {
     "preview": {
