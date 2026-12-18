@@ -6,7 +6,6 @@ import {
   GearSix,
   Key,
   List,
-  MagnifyingGlass,
   SignOut,
   SquaresFour,
   UsersThree,
@@ -25,9 +24,7 @@ export function AppLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [announcementOpen, setAnnouncementOpen] = useState(false);
-  const [quickQuery, setQuickQuery] = useState('');
 
-  const searchInputRef = useRef<HTMLInputElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const announcementRef = useRef<HTMLDivElement>(null);
 
@@ -36,18 +33,6 @@ export function AppLayout() {
     setMobileMenuOpen(false);
     setUserMenuOpen(false);
   }, [location.pathname, location.search]);
-
-  // Global Cmd/Ctrl+K shortcut focuses sidebar task search
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
 
   // Close popovers on outside click
   useEffect(() => {
@@ -62,12 +47,6 @@ export function AppLayout() {
     document.addEventListener('mousedown', onClickOutside);
     return () => document.removeEventListener('mousedown', onClickOutside);
   }, []);
-
-  const handleQuickSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = quickQuery.trim();
-    navigate(q ? `/tasks?q=${encodeURIComponent(q)}` : '/tasks');
-  };
 
   const handleLogout = async () => {
     await logout();
@@ -93,67 +72,38 @@ export function AppLayout() {
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
-      {/* Sidebar Quick Search */}
-      <form onSubmit={handleQuickSearch} className="p-3">
-        <div className="relative">
-          <MagnifyingGlass
-            size={15}
-            aria-hidden="true"
-            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#9CA3AF]"
-          />
-          <input
-            ref={searchInputRef}
-            type="text"
-            value={quickQuery}
-            onChange={(e) => setQuickQuery(e.target.value)}
-            placeholder="搜索任务..."
-            aria-label="快速搜索任务"
-            className="w-full rounded-md border border-[#E5E7EB] bg-white py-1.5 pl-8 pr-10 text-xs text-[#111827] placeholder:text-[#9CA3AF] transition-colors focus:border-[#F38020] focus:outline-none"
-          />
-          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-[#E5E7EB] bg-[#FAFAFA] px-1 py-0.5 text-[10px] font-medium text-[#9CA3AF]">
-            ⌘K
-          </span>
-        </div>
-      </form>
-
       {/* Main Navigation */}
-      <nav aria-label="主导航" className="flex-1 space-y-1 overflow-y-auto px-2.5 pb-4">
+      <nav aria-label="主导航" className="flex-1 space-y-1 overflow-y-auto px-2.5 py-3">
         <NavLink to="/tasks" className={navLinkClass}>
           {({ isActive }) => (
-            <>
-              <span className="flex items-center gap-2.5">
-                <SquaresFour
-                  size={17}
-                  weight={isActive ? 'fill' : 'regular'}
-                  aria-hidden="true"
-                  className={isActive ? 'text-[#111827]' : 'text-[#6B7280] group-hover:text-[#111827]'}
-                />
-                <span>任务首页</span>
-              </span>
-              {isActive && <span className="h-1.5 w-1.5 rounded-full bg-[#F38020]" aria-hidden="true" />}
-            </>
+            <span className="flex items-center gap-2.5">
+              <SquaresFour
+                size={17}
+                weight={isActive ? 'fill' : 'regular'}
+                aria-hidden="true"
+                className={isActive ? 'text-[#111827]' : 'text-[#6B7280] group-hover:text-[#111827]'}
+              />
+              <span>任务首页</span>
+            </span>
           )}
         </NavLink>
 
         <NavLink to="/resources" className={navLinkClass}>
           {({ isActive }) => (
-            <>
-              <span className="flex items-center gap-2.5">
-                <Cpu
-                  size={17}
-                  weight={isActive ? 'fill' : 'regular'}
-                  aria-hidden="true"
-                  className={isActive ? 'text-[#111827]' : 'text-[#6B7280] group-hover:text-[#111827]'}
-                />
-                <span className="flex flex-col leading-tight">
-                  <span>资源发放</span>
-                  <span className="text-[11px] font-normal text-[#9CA3AF]">
-                    {canManageResources ? '台账与分发管理' : '我收到的资源'}
-                  </span>
+            <span className="flex items-center gap-2.5">
+              <Cpu
+                size={17}
+                weight={isActive ? 'fill' : 'regular'}
+                aria-hidden="true"
+                className={isActive ? 'text-[#111827]' : 'text-[#6B7280] group-hover:text-[#111827]'}
+              />
+              <span className="flex flex-col leading-tight">
+                <span>资源发放</span>
+                <span className="text-[11px] font-normal text-[#9CA3AF]">
+                  {canManageResources ? '台账与分发管理' : '我收到的资源'}
                 </span>
               </span>
-              {isActive && <span className="h-1.5 w-1.5 rounded-full bg-[#F38020]" aria-hidden="true" />}
-            </>
+            </span>
           )}
         </NavLink>
 
@@ -165,35 +115,29 @@ export function AppLayout() {
             <div className="space-y-1">
               <NavLink to="/admin/users" className={navLinkClass}>
                 {({ isActive }) => (
-                  <>
-                    <span className="flex items-center gap-2.5">
-                      <UsersThree
-                        size={17}
-                        weight={isActive ? 'fill' : 'regular'}
-                        aria-hidden="true"
-                        className={isActive ? 'text-[#111827]' : 'text-[#6B7280] group-hover:text-[#111827]'}
-                      />
-                      <span>用户与权限</span>
-                    </span>
-                    {isActive && <span className="h-1.5 w-1.5 rounded-full bg-[#F38020]" aria-hidden="true" />}
-                  </>
+                  <span className="flex items-center gap-2.5">
+                    <UsersThree
+                      size={17}
+                      weight={isActive ? 'fill' : 'regular'}
+                      aria-hidden="true"
+                      className={isActive ? 'text-[#111827]' : 'text-[#6B7280] group-hover:text-[#111827]'}
+                    />
+                    <span>用户与权限</span>
+                  </span>
                 )}
               </NavLink>
 
               <NavLink to="/admin/settings" className={navLinkClass}>
                 {({ isActive }) => (
-                  <>
-                    <span className="flex items-center gap-2.5">
-                      <GearSix
-                        size={17}
-                        weight={isActive ? 'fill' : 'regular'}
-                        aria-hidden="true"
-                        className={isActive ? 'text-[#111827]' : 'text-[#6B7280] group-hover:text-[#111827]'}
-                      />
-                      <span>系统设置</span>
-                    </span>
-                    {isActive && <span className="h-1.5 w-1.5 rounded-full bg-[#F38020]" aria-hidden="true" />}
-                  </>
+                  <span className="flex items-center gap-2.5">
+                    <GearSix
+                      size={17}
+                      weight={isActive ? 'fill' : 'regular'}
+                      aria-hidden="true"
+                      className={isActive ? 'text-[#111827]' : 'text-[#6B7280] group-hover:text-[#111827]'}
+                    />
+                    <span>系统设置</span>
+                  </span>
                 )}
               </NavLink>
             </div>
