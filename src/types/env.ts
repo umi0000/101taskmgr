@@ -2,6 +2,7 @@ export type AppEnvMode = 'production' | 'preview';
 
 export interface Env {
   DB: D1Database;
+  ASSETS?: Fetcher;
   APP_ENV?: string;
   JWT_SECRET?: string;
 }

@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #f38020;
+  --color-brand-hover: #e06d10;
+  --color-brand-soft: #fff7ed;
+  --color-surface-sidebar: #fafafa;
+  --color-surface-active: #f3f4f6;
+  --color-border-hairline: #e5e7eb;
+  --color-border-subtle: #f3f4f6;
+  --color-text-primary: #111827;
+  --color-text-secondary: #4b5563;
+  --color-text-muted: #6b7280;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: #111827;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  button,
+  [role="button"],
+  select,
+  a {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid #f38020;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean Markdown prose styles for Task Detail & Preview */
+.task-markdown {
+  color: #374151;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  word-break: break-word;
+}
+.task-markdown h1,
+.task-markdown h2,
+.task-markdown h3,
+.task-markdown h4 {
+  color: #111827;
+  font-weight: 600;
+  margin-top: 1.25em;
+  margin-bottom: 0.5em;
+  line-height: 1.35;
+}
+.task-markdown h1 { font-size: 1.35rem; }
+.task-markdown h2 { font-size: 1.15rem; padding-bottom: 0.25rem; border-bottom: 1px solid #f3f4f6; }
+.task-markdown h3 { font-size: 1rem; }
+.task-markdown p { margin: 0.65em 0; }
+.task-markdown ul,
+.task-markdown ol { margin: 0.65em 0; padding-left: 1.5em; }
+.task-markdown ul { list-style-type: disc; }
+.task-markdown ol { list-style-type: decimal; }
+.task-markdown li { margin: 0.25em 0; }
+.task-markdown code {
+  background-color: #f3f4f6;
+  color: #111827;
+  padding: 0.15em 0.35em;
+  border-radius: 0.25rem;
+  font-size: 0.85em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+.task-markdown pre {
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  margin: 0.85em 0;
+}
+.task-markdown pre code {
+  background-color: transparent;
+  padding: 0;
+  font-size: 0.825rem;
+}
+.task-markdown blockquote {
+  border-left: 3px solid #f38020;
+  padding-left: 0.85rem;
+  color: #4b5563;
+  margin: 0.85em 0;
+}
+.task-markdown a {
+  color: #c2410c;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.task-markdown a:hover {
+  color: #9a3412;
+}
+.task-markdown hr {
+  border: 0;
+  border-top: 1px solid #e5e7eb;
+  margin: 1.25rem 0;
+}
+.task-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.85em 0;
+  font-size: 0.875rem;
+}
+.task-markdown th,
+.task-markdown td {
+  border: 1px solid #e5e7eb;
+  padding: 0.45rem 0.7rem;
+  text-align: left;
+}
+.task-markdown th {
+  background-color: #f9fafb;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

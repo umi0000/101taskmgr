@@ -4,20 +4,36 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --env preview",
-    "dev:prod": "wrangler dev",
-    "deploy": "wrangler deploy",
-    "deploy:preview": "wrangler deploy --env preview",
-    "typecheck": "tsc --noEmit",
+    "build": "vite build",
+    "dev": "vite build && wrangler dev --env preview",
+    "dev:worker": "wrangler dev --env preview",
+    "dev:web": "vite",
+    "dev:prod": "vite build && wrangler dev",
+    "deploy": "vite build && wrangler deploy",
+    "deploy:preview": "vite build && wrangler deploy --env preview",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.web.json --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "dompurify": "^3.5.1",
     "hono": "^4.7.0",
+    "marked": "^18.4.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
     "valibot": "^1.0.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250101.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/dompurify": "^3.2.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.7.0",
+    "vite": "^7.3.8",
     "vitest": "^3.0.0",
     "wrangler": "^4.45.0"
   }

@@ -2,6 +2,7 @@ node_modules/
 .wrangler/
 .dev.vars
 dist/
+web/dist/
 coverage/
 *.log
 .DS_Store
