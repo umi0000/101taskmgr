@@ -309,7 +309,7 @@ export function TasksPage() {
                     <span
                       className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
                         task.status === 'recruiting'
-                          ? 'border-[#FED7AA] bg-[#FFF7ED] text-[#EA580C]'
+                          ? 'border-brand-border bg-brand-soft text-brand'
                           : task.status === 'assigned'
                             ? 'border-[#BFDBFE] bg-[#EFF6FF] text-[#2563EB]'
                             : 'border-[#BBF7D0] bg-[#F0FDF4] text-[#16A34A]'

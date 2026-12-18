@@ -3,7 +3,7 @@ import type { GrantStatus, TaskStatus } from '../types/api';
 const TASK_STATUS_META: Record<TaskStatus, { label: string; className: string }> = {
   recruiting: {
     label: '招募中',
-    className: 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]',
+    className: 'bg-brand-soft text-brand-strong border border-brand-border',
   },
   assigned: {
     label: '已分配',
