@@ -10,17 +10,18 @@ import {
   X,
 } from '@phosphor-icons/react';
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { TaskStatusBadge } from '../components/StatusBadge';
 import { useApp } from '../context/AppContext';
 import { api, ApiClientError } from '../lib/api';
-import { formatShortDate, stripMarkdownSummary } from '../lib/format';
+import { formatShortDate, renderSafeMarkdown } from '../lib/format';
 import type { TaskItem, TaskStatus, UserBrief } from '../types/api';
 
 type TaskScope = 'board' | 'mine' | 'all';
 
 export function TasksPage() {
   const { canManageTasks } = useApp();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const rawScope = searchParams.get('scope') as TaskScope | null;
@@ -298,28 +299,27 @@ export function TasksPage() {
                     ? assigneeNames.join('、')
                     : `${assigneeNames.slice(0, 2).join('、')} 等 ${assigneeNames.length} 人`;
 
+              const renderedDesc = renderSafeMarkdown(task.description);
+
               return (
-                <Link
+                <article
                   key={task.id}
-                  to={`/tasks/${task.id}`}
-                  className="group flex flex-col rounded-xl border border-[#E5E7EB] bg-white p-5 transition-all duration-150 hover:border-[#D1D5DB] hover:shadow-[0_2px_10px_rgba(0,0,0,0.04)]"
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest('a, button')) return;
+                    navigate(`/tasks/${task.id}`);
+                  }}
+                  className="group flex cursor-pointer flex-col rounded-xl border border-[#E5E7EB] bg-white p-5 transition-all duration-150 hover:border-[#D1D5DB] hover:shadow-[0_2px_10px_rgba(0,0,0,0.04)]"
                 >
                   {/* Card Top: Icon + Title + Publisher */}
                   <div className="flex items-start gap-3">
-                    <span
-                      className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
-                        task.status === 'recruiting'
-                          ? 'border-brand-border bg-brand-soft text-brand'
-                          : task.status === 'assigned'
-                            ? 'border-[#BFDBFE] bg-[#EFF6FF] text-[#2563EB]'
-                            : 'border-[#BBF7D0] bg-[#F0FDF4] text-[#16A34A]'
-                      }`}
-                    >
+                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] text-[#374151]">
                       <ClipboardText size={18} aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <h2 className="truncate text-[15px] font-semibold text-[#111827] transition-colors group-hover:text-brand">
-                        {task.title}
+                        <Link to={`/tasks/${task.id}`} className="focus:outline-none">
+                          {task.title}
+                        </Link>
                       </h2>
                       <p className="mt-0.5 truncate text-xs text-[#6B7280]">
                         发布者：{task.created_by.display_name}
@@ -327,10 +327,17 @@ export function TasksPage() {
                     </div>
                   </div>
 
-                  {/* Card Summary */}
-                  <p className="mt-3 line-clamp-2 min-h-[2.5rem] text-xs leading-5 text-[#4B5563]">
-                    {stripMarkdownSummary(task.description)}
-                  </p>
+                  {/* Card Markdown Preview */}
+                  <div className="mt-3 min-h-[2.75rem] max-h-[4.5rem] overflow-hidden">
+                    {renderedDesc ? (
+                      <div
+                        className="task-markdown-card"
+                        dangerouslySetInnerHTML={{ __html: renderedDesc }}
+                      />
+                    ) : (
+                      <p className="text-xs leading-5 text-[#9CA3AF]">暂无任务说明</p>
+                    )}
+                  </div>
 
                   {/* Pill Chips Row */}
                   <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
@@ -347,12 +354,15 @@ export function TasksPage() {
                       <Users size={14} aria-hidden="true" className="shrink-0 text-[#9CA3AF]" />
                       <span className="truncate">{assigneeSummary}</span>
                     </span>
-                    <span className="ml-2 inline-flex shrink-0 items-center gap-1 font-medium text-[#374151] transition-colors group-hover:text-brand">
+                    <Link
+                      to={`/tasks/${task.id}`}
+                      className="ml-2 inline-flex shrink-0 items-center gap-1 font-medium text-[#374151] transition-colors group-hover:text-brand"
+                    >
                       <span>查看详情</span>
                       <ArrowRight size={13} aria-hidden="true" />
-                    </span>
+                    </Link>
                   </div>
-                </Link>
+                </article>
               );
             })}
           </div>
